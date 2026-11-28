@@ -23,6 +23,10 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
     @EntityGraph(attributePaths = {"atividade", "atividade.evento"})
     List<Inscricao> findByUsuario_IdOrderByAtividade_InicioAsc(Long usuarioId);
 
+    @EntityGraph(attributePaths = "atividade")
+    List<Inscricao> findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
+            Long usuarioId, Long eventoId);
+
     Optional<Inscricao> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
     List<Inscricao> findByAtividade_Id(Long atividadeId);

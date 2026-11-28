@@ -41,6 +41,8 @@
                 </td>
                 <td th:text="${inscricao.presente ? 'Presente' : 'Não registrada'}">Não registrada</td>
                 <td class="table-actions">
+                    <a class="text-link" th:if="${inscricao.podeEmitirCertificado}"
+                       th:href="@{/participante/certificados/{eventoId}(eventoId=${inscricao.eventoId})}">Certificado</a>
                     <form th:if="${inscricao.podeCancelar}"
                           th:action="@{/participante/inscricoes/{id}/cancelar(id=${inscricao.id})}" method="post">
                         <button class="button-link-danger" type="submit">Cancelar inscrição</button>

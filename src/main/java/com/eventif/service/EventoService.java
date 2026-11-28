@@ -141,6 +141,16 @@ public class EventoService {
         evento.setStatus(StatusEvento.ENCERRADO);
     }
 
+    @Transactional(readOnly = true)
+    public String buscarTituloEventoEncerrado(Long id) {
+        Evento evento = eventoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
+        if (evento.getStatus() != StatusEvento.ENCERRADO) {
+            throw new RegraDeNegocioException("Certificado disponível somente para eventos encerrados.");
+        }
+        return evento.getTitulo();
+    }
+
     Evento buscarEventoProprio(Long id, Long organizadorId) {
         return eventoRepository.findByIdAndOrganizador_Id(id, organizadorId)
                 .orElseGet(() -> {

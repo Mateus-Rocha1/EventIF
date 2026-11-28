@@ -200,6 +200,13 @@ textarea { min-height: 120px; resize: vertical; }
 .button-link-danger { padding: 0; color: var(--danger); border: 0; background: transparent; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .admin-form-page { width: min(100% - 2rem, 640px); margin: auto; padding-block: 3rem 5rem; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.certificate-page { width: min(100% - 2rem, 900px); margin: 3rem auto; padding: clamp(2rem, 7vw, 5rem); background: var(--white); border: 8px double var(--ink); text-align: center; }
+.certificate-page h1 { margin-bottom: 1.5rem; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 500; }
+.certificate-copy { max-width: 650px; margin: 0 auto 2rem; font-size: 1.1rem; line-height: 1.7; }
+.certificate-activities { max-width: 650px; margin: 0 auto 1.5rem; padding: 0; list-style: none; text-align: left; }
+.certificate-activities li { padding: 0.7rem 0; display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+.certificate-total { color: var(--ink); font-size: 1.1rem; }
+.certificate-actions { margin-top: 2rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
 
 .site-footer { margin-top: auto; padding: 1.3rem clamp(1.25rem, 6vw, 5.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--muted); background: var(--white); border-top: 1px solid var(--line); font-size: 0.85rem; }
 .footer-brand { font-size: 1rem; }
@@ -232,4 +239,11 @@ textarea { min-height: 120px; resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+@media print {
+    @page { size: A4 landscape; margin: 16mm; }
+    body { color: #111; background: #fff; }
+    .site-header, .site-footer, .messages, .certificate-actions { display: none !important; }
+    .certificate-page { width: 100%; max-width: none; margin: 0; padding: 14mm; border: 4px double #17354a; break-inside: avoid; }
 }

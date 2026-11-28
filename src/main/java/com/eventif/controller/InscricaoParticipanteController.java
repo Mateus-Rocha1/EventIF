@@ -54,4 +54,17 @@ public class InscricaoParticipanteController {
         }
         return "redirect:/participante/inscricoes";
     }
+
+    @GetMapping("/certificados/{eventoId}")
+    public String certificado(@PathVariable("eventoId") Long eventoId,
+                              @AuthenticationPrincipal Usuario participante,
+                              Model model, RedirectAttributes mensagens) {
+        try {
+            model.addAttribute("certificado", inscricaoService.buscarCertificado(eventoId, participante.getId()));
+            return "participante/certificado";
+        } catch (RegraDeNegocioException | EntityNotFoundException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+            return "redirect:/participante/inscricoes";
+        }
+    }
 }

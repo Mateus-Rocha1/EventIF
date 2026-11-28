@@ -1,6 +1,7 @@
 package com.eventif.service;
 
 import com.eventif.dto.AtividadeInscritosDto;
+import com.eventif.dto.CertificadoDto;
 import com.eventif.dto.MinhaInscricaoDto;
 import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
@@ -67,6 +68,26 @@ public class InscricaoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public CertificadoDto buscarCertificado(Long eventoId, Long participanteId) {
+        String tituloEvento = eventoService.buscarTituloEventoEncerrado(eventoId);
+        Usuario participante = usuarioRepository.findById(participanteId)
+                .orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+        List<Inscricao> inscricoesPresentes = inscricaoRepository
+                .findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
+                        participanteId, eventoId);
+        if (inscricoesPresentes.isEmpty()) {
+            throw new RegraDeNegocioException("Certificado exige presença em pelo menos uma atividade.");
+        }
+        List<CertificadoDto.AtividadeCertificadaDto> atividades = inscricoesPresentes.stream()
+                .map(inscricao -> new CertificadoDto.AtividadeCertificadaDto(
+                        inscricao.getAtividade().getTitulo(), inscricao.getAtividade().getCargaHoraria()))
+                .toList();
+        long cargaHorariaTotal = atividades.stream().mapToLong(CertificadoDto.AtividadeCertificadaDto::cargaHoraria)
+                .sum();
+        return new CertificadoDto(participante.getNome(), tituloEvento, atividades, cargaHorariaTotal);
+    }
+
     @Transactional
     public void cancelar(Long inscricaoId, Long participanteId) {
         Inscricao inscricao = inscricaoRepository.findByIdAndUsuario_Id(inscricaoId, participanteId)
@@ -117,9 +138,11 @@ public class InscricaoService {
 
     private MinhaInscricaoDto paraMinhaInscricao(Inscricao inscricao, LocalDateTime agora) {
         Atividade atividade = inscricao.getAtividade();
+        Evento evento = atividade.getEvento();
         return new MinhaInscricaoDto(
-                inscricao.getId(), atividade.getEvento().getTitulo(), atividade.getTitulo(),
-                atividade.getInicio(), inscricao.isPresente(), agora.isBefore(atividade.getInicio())
+                inscricao.getId(), evento.getId(), evento.getTitulo(), atividade.getTitulo(),
+                atividade.getInicio(), inscricao.isPresente(), agora.isBefore(atividade.getInicio()),
+                inscricao.isPresente() && evento.getStatus() == StatusEvento.ENCERRADO
         );
     }
 }
