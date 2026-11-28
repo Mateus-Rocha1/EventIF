@@ -43,30 +43,8 @@ public class UsuarioService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return usuarioRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
-    }
-
-    public List<ResponseCookie> loginUsuario(String email, String senha) {
-
-        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("usuário não encontrado"));
-        List<ResponseCookie> cookies = new ArrayList<>();
-
-        if (!usuario.isAtivo()) {
-            throw new RegraDeNegocioException("Usuário inativo");
-        }
-
-        if (!encoder.matches(senha, usuario.getPassword())) {
-            throw new RegraDeNegocioException("Senha inválida");
-        } else {
-
-            String token = tokenJWTService.gerarToken(usuario, Duration.ofMinutes(15));
-            cookies.add(tokenCookieService.gerarCookieComToken(token, Duration.ofMinutes(15)));
-
-            RefreshToken refreshToken = refreshTokenService.criarRefreshTokenNoLogin(usuario);
-            cookies.add(tokenCookieService.gerarCookieComRefreshToken(refreshToken.getRefreshToken().toString(), Duration.ofHours(1)));
-
-            return cookies;
-        }
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
     }
 
     public void cadastrarParticipante(String email, String senha, String nome) {

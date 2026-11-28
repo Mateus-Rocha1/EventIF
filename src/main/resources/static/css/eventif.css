@@ -69,12 +69,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 
 .site-nav { display: flex; align-items: center; gap: clamp(0.8rem, 2.5vw, 2rem); }
 .site-nav a { color: var(--ink); font-size: 0.94rem; font-weight: 650; text-decoration: none; }
+.site-nav .nav-signup { padding: 0.65rem 1rem; color: var(--white); background: var(--green); border-radius: 4px; }
+.site-nav form { margin: 0; }
+.nav-logout { padding: 0; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 650; cursor: pointer; }
+.nav-user { color: var(--muted); font-size: 0.9rem; }
 
 .messages:empty { display: none; }
 .messages { width: min(100% - 2rem, 1080px); margin: 1rem auto 0; }
 .message { margin: 0; padding: 0.85rem 1rem; border-left: 4px solid; background: var(--white); }
 .message-success { border-color: var(--green); }
 .message-error, .form-errors { color: var(--danger); border-color: var(--danger); }
+.form-errors { margin: 0; padding: 0.75rem 1rem; border-left: 3px solid; background: #fff4f1; font-size: 0.9rem; }
+.form-errors p { margin: 0; }
 
 .hero {
     min-height: 400px;
@@ -160,6 +166,18 @@ select, input { width: 100%; min-height: 46px; padding: 0.65rem 0.75rem; color: 
 .activity-capacity span { color: var(--muted); font-size: 0.8rem; }
 .empty-activities { margin-top: 1.5rem; }
 
+.auth-page { width: min(100% - 2rem, 500px); margin: auto; padding-block: 3rem 5rem; }
+.auth-panel { padding: clamp(1.5rem, 5vw, 2.8rem); background: var(--white); border-top: 6px solid var(--green); box-shadow: 0 14px 40px rgb(23 53 74 / 8%); }
+.auth-panel .back-link { margin-bottom: 2rem; }
+.auth-panel h1 { margin-bottom: 0.5rem; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.2rem, 6vw, 3.1rem); font-weight: 500; letter-spacing: -0.035em; }
+.auth-intro { margin-bottom: 1.8rem; color: var(--muted); line-height: 1.55; }
+.auth-form { display: grid; gap: 1.1rem; }
+.form-field input { display: block; }
+.field-error { margin: 0.4rem 0 0; color: var(--danger); font-size: 0.85rem; }
+.auth-submit { width: 100%; margin-top: 0.3rem; }
+.auth-switch { margin: 1.3rem 0 0; color: var(--muted); font-size: 0.92rem; }
+.auth-switch a { font-weight: 700; }
+
 .site-footer { margin-top: auto; padding: 1.3rem clamp(1.25rem, 6vw, 5.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--muted); background: var(--white); border-top: 1px solid var(--line); font-size: 0.85rem; }
 .footer-brand { font-size: 1rem; }
 
@@ -172,7 +190,9 @@ select, input { width: 100%; min-height: 46px; padding: 0.65rem 0.75rem; color: 
 @media (max-width: 600px) {
     .site-header { min-height: 66px; padding-inline: 1rem; gap: 1rem; }
     .site-nav { gap: 0.8rem; }
-    .site-nav a { font-size: 0.84rem; }
+    .site-nav a, .nav-logout { font-size: 0.84rem; }
+    .site-nav .nav-signup { padding: 0.55rem 0.65rem; }
+    .nav-user { display: none; }
     .hero { min-height: 0; padding: 3.5rem 1.25rem; }
     .hero h1 { font-size: clamp(2.7rem, 12vw, 3.8rem); }
     .section-heading { align-items: stretch; flex-direction: column; gap: 1.5rem; }

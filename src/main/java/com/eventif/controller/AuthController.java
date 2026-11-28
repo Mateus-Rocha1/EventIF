@@ -4,6 +4,7 @@ import com.eventif.dto.CadastroRequestDto;
 import com.eventif.dto.LoginRequestDto;
 import com.eventif.dto.UsuarioResponseDto;
 import com.eventif.model.Usuario;
+import com.eventif.service.AutenticacaoService;
 import com.eventif.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -12,23 +13,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
 
     private final UsuarioService usuarioService;
+    private final AutenticacaoService autenticacaoService;
 
-    public AuthController(UsuarioService usuarioService) {
+    public AuthController(UsuarioService usuarioService, AutenticacaoService autenticacaoService) {
         this.usuarioService = usuarioService;
+        this.autenticacaoService = autenticacaoService;
+    }
+
+    @GetMapping("/csrf")
+    public Map<String, String> csrf(@RequestAttribute("_csrf") CsrfToken token) {
+        return Map.of("token", token.getToken(), "headerName", token.getHeaderName());
     }
 
     @PostMapping("/login")
     public ResponseEntity<Void> login(@RequestBody @Valid LoginRequestDto dto) {
-        List<ResponseCookie> cookies = usuarioService.loginUsuario(dto.email(), dto.senha());
+        List<ResponseCookie> cookies = autenticacaoService.autenticar(dto.email(), dto.senha());
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .header(HttpHeaders.SET_COOKIE, cookies.get(0).toString())

@@ -129,17 +129,18 @@ erDiagram
 
 As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
 
-1. **Login (`POST /auth/login`):**
-   - Valida credenciais (`BCryptPasswordEncoder`) e se o usuário está `ativo`.
+1. **Login web (`POST /login`) e API (`POST /auth/login`):**
+   - Ambos validam credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.
    - Emite um **Access Token JWT** (curta duração, 15 min) salvo no cookie `HttpOnly` `jwt_token_eventif` (`Path=/`).
    - Emite um **Refresh Token** persistido no banco (1h de validade, limite de sessão de 8h) salvo no cookie `HttpOnly` `jwt_refresh_token_eventif` (`Path=/auth`).
+   - O cookie `Secure` fica ligado em `prod`. Formulários web incluem token CSRF; clientes da API obtêm o token em `GET /auth/csrf` e enviam o valor no cabeçalho indicado.
 2. **Filtro de Requisições (`SecurityFilter`):**
    - Intercepta cada requisição, lê o cookie `jwt_token_eventif`, valida a assinatura HMAC256 do JWT, carrega a entidade `Usuario` ativa do banco e popula o `SecurityContextHolder`.
-3. **Renovação (`POST /auth/refresh`) e Logout (`DELETE /auth/logout`):**
+3. **Renovação (`POST /auth/refresh`) e Logout (`POST /auth/sair` ou `DELETE /auth/logout`):**
    - O refresh rotaciona o UUID do `RefreshToken` no banco e emite novos cookies.
    - O logout remove o `RefreshToken` do banco e limpa os dois cookies (`Max-Age=0`).
 4. **Regras de Acesso por Rota (`SecurityConfiguration`):**
-   - **Públicas (`permitAll`):** `/`, `/eventos/**`, `POST /auth/login`, `POST /auth/cadastro-participante`, `POST /auth/refresh`, `DELETE /auth/logout` e Swagger (`/swagger-ui/**`, `/v3/api-docs/**`).
+   - **Públicas (`permitAll`):** `GET /`, `GET /eventos/**`, `/login`, `/cadastro`, `POST /login`, `POST /cadastro`, `POST /auth/login`, `POST /auth/cadastro-participante`, `POST /auth/refresh`, `DELETE /auth/logout`, `GET /auth/csrf` e Swagger (`/swagger-ui/**`, `/v3/api-docs/**`).
    - **Organizador (`ROLE_ORGANIZADOR`):** `/organizador/**` (exceto `POST /organizador/cadastro`, restrito a `ROLE_ADMIN`).
    - **Administrador (`ROLE_ADMIN`):** `/admin/**` e `POST /organizador/cadastro`.
    - **Demais rotas:** exigem usuário autenticado (`anyRequest().authenticated()`).
