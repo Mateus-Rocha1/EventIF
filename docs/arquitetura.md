@@ -128,6 +128,7 @@ erDiagram
 ## 5. Autenticação e Autorização
 
 As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
+O painel `/admin/categorias` permite criar, editar e remover categorias; categorias ligadas a eventos não podem ser removidas.
 
 1. **Login web (`POST /login`) e API (`POST /auth/login`):**
    - Ambos validam credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.

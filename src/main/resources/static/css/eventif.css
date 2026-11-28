@@ -69,6 +69,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 
 .site-nav { display: flex; align-items: center; gap: clamp(0.8rem, 2.5vw, 2rem); }
 .site-nav a { color: var(--ink); font-size: 0.94rem; font-weight: 650; text-decoration: none; }
+.site-nav .nav-admin { color: var(--green); }
 .site-nav .nav-signup { padding: 0.65rem 1rem; color: var(--white); background: var(--green); border-radius: 4px; }
 .site-nav form { margin: 0; }
 .nav-logout { padding: 0; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 650; cursor: pointer; }
@@ -178,6 +179,21 @@ select, input { width: 100%; min-height: 46px; padding: 0.65rem 0.75rem; color: 
 .auth-switch { margin: 1.3rem 0 0; color: var(--muted); font-size: 0.92rem; }
 .auth-switch a { font-weight: 700; }
 
+.admin-page { padding-block: 3rem 5rem; }
+.admin-heading { margin-bottom: 2rem; display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+.admin-heading h1 { margin-bottom: 0.45rem; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 500; letter-spacing: -0.035em; }
+.admin-heading p:last-child { margin-bottom: 0; color: var(--muted); }
+.table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--line); }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table th, .admin-table td { padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); }
+.admin-table th { color: var(--muted); background: #f8faf9; font-size: 0.82rem; font-weight: 700; }
+.admin-table td:first-child { color: var(--ink); font-weight: 650; }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.table-actions { display: flex; align-items: center; gap: 1.2rem; }
+.table-actions form { margin: 0; }
+.button-link-danger { padding: 0; color: var(--danger); border: 0; background: transparent; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.admin-form-page { width: min(100% - 2rem, 640px); margin: auto; padding-block: 3rem 5rem; }
+
 .site-footer { margin-top: auto; padding: 1.3rem clamp(1.25rem, 6vw, 5.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--muted); background: var(--white); border-top: 1px solid var(--line); font-size: 0.85rem; }
 .footer-brand { font-size: 1rem; }
 
@@ -196,6 +212,8 @@ select, input { width: 100%; min-height: 46px; padding: 0.65rem 0.75rem; color: 
     .hero { min-height: 0; padding: 3.5rem 1.25rem; }
     .hero h1 { font-size: clamp(2.7rem, 12vw, 3.8rem); }
     .section-heading { align-items: stretch; flex-direction: column; gap: 1.5rem; }
+    .admin-heading { align-items: flex-start; flex-direction: column; }
+    .table-actions { gap: 0.8rem; }
     .filter-form { min-width: 0; }
     .event-grid { grid-template-columns: 1fr; }
     .event-card { min-height: 230px; }
