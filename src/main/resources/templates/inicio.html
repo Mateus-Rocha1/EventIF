@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Eventos acadêmicos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main>
+    <section class="hero" aria-labelledby="titulo-principal">
+        <div class="hero-copy">
+            <p class="hero-location">IFCE · Campus Fortaleza</p>
+            <h1 id="titulo-principal">Conhecimento acontece quando a gente se encontra.</h1>
+            <p class="hero-description">Palestras, oficinas e jornadas para aprender junto e fazer novas conexões.</p>
+            <a class="button button-light" href="#agenda">Explorar eventos</a>
+        </div>
+        <div class="hero-note" aria-label="Agenda aberta para a comunidade">
+            <span class="note-rule" aria-hidden="true"></span>
+            <p>Uma agenda feita para quem pesquisa, ensina e quer descobrir.</p>
+            <span class="note-campus">Fortaleza, Ceará</span>
+        </div>
+    </section>
+
+    <section class="agenda content-width" id="agenda" aria-labelledby="titulo-agenda">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Agenda acadêmica</p>
+                <h2 id="titulo-agenda">Próximos encontros</h2>
+            </div>
+            <form class="filter-form" method="get" th:action="@{/}">
+                <label for="categoriaId">Filtrar por categoria</label>
+                <div class="filter-controls">
+                    <select id="categoriaId" name="categoriaId">
+                        <option value="">Todas as categorias</option>
+                        <option th:each="categoria : ${categorias}"
+                                th:value="${categoria.id}"
+                                th:text="${categoria.nome}"
+                                th:selected="${categoria.id == categoriaSelecionada}"></option>
+                    </select>
+                    <button class="button button-dark" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="event-grid" th:if="${!eventos.empty}">
+            <article class="event-card" th:each="evento : ${eventos.content}">
+                <div class="event-date">
+                    <span th:text="${#temporals.format(evento.dataInicio, 'dd')}">10</span>
+                    <time th:datetime="${#temporals.format(evento.dataInicio, 'yyyy-MM-dd')}"
+                          th:text="${#temporals.format(evento.dataInicio, 'MMM yyyy')}">dez 2026</time>
+                </div>
+                <div class="event-card-content">
+                    <p class="event-category" th:text="${evento.nomeCategoria}">Tecnologia</p>
+                    <h3><a th:href="@{/eventos/{id}(id=${evento.id})}" th:text="${evento.titulo}">Semana acadêmica</a></h3>
+                    <p class="event-description" th:if="${evento.descricao}" th:text="${evento.descricao}"></p>
+                    <p class="event-location" th:text="${evento.local}">Campus Fortaleza</p>
+                    <a class="text-link" th:href="@{/eventos/{id}(id=${evento.id})}">Ver evento</a>
+                </div>
+            </article>
+        </div>
+
+        <div class="empty-state" th:if="${eventos.empty}">
+            <span class="empty-mark" aria-hidden="true">+</span>
+            <h3>Nenhum evento publicado nesta categoria.</h3>
+            <p>Escolha outra categoria ou volte em breve para ver novas atividades.</p>
+        </div>
+
+        <nav class="pagination" th:if="${eventos.totalPages > 1}" aria-label="Paginação de eventos">
+            <a th:if="${eventos.hasPrevious()}"
+               th:href="@{/(pagina=${eventos.number - 1}, categoriaId=${categoriaSelecionada})}">Anterior</a>
+            <span>Página <strong th:text="${eventos.number + 1}">1</strong> de <strong th:text="${eventos.totalPages}">2</strong></span>
+            <a th:if="${eventos.hasNext()}"
+               th:href="@{/(pagina=${eventos.number + 1}, categoriaId=${categoriaSelecionada})}">Próxima</a>
+        </nav>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabecalhoPagina(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17354a">
+    <title th:text="${titulo}">EventIF</title>
+    <link rel="stylesheet" th:href="@{/css/eventif.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="cabecalho">
+    <a class="brand" th:href="@{/}" aria-label="EventIF, página inicial">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>EventIF</span>
+    </a>
+    <nav class="site-nav" aria-label="Navegação principal">
+        <a th:href="@{/}">Eventos</a>
+    </nav>
+</header>
+
+<div class="messages" th:fragment="mensagens" aria-live="polite">
+    <p class="message message-success" th:if="${mensagemSucesso}" th:text="${mensagemSucesso}"></p>
+    <p class="message message-error" th:if="${mensagemErro}" th:text="${mensagemErro}"></p>
+</div>
+
+<footer class="site-footer" th:fragment="rodape">
+    <a class="footer-brand" th:href="@{/}">EventIF</a>
+    <span>Encontros acadêmicos no IFCE Fortaleza</span>
+</footer>
+</body>
+</html>

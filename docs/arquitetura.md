@@ -127,6 +127,8 @@ erDiagram
 
 ## 5. Autenticação e Autorização
 
+As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
+
 1. **Login (`POST /auth/login`):**
    - Valida credenciais (`BCryptPasswordEncoder`) e se o usuário está `ativo`.
    - Emite um **Access Token JWT** (curta duração, 15 min) salvo no cookie `HttpOnly` `jwt_token_eventif` (`Path=/`).

@@ -32,7 +32,8 @@ public class SecurityConfiguration {
                 .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(req -> req
-                        .requestMatchers("/", "/eventos/**").permitAll()
+                        .requestMatchers("/", "/eventos/**", "/css/**")
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/cadastro-participante").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/auth/logout").permitAll()

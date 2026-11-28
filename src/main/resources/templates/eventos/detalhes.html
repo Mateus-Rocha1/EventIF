@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina(${evento.titulo})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="content-width detail-page">
+    <a class="back-link" th:href="@{/}">Voltar à agenda</a>
+    <article class="event-detail">
+        <p class="section-kicker" th:text="${evento.nomeCategoria}">Categoria</p>
+        <h1 th:text="${evento.titulo}">Título do evento</h1>
+        <p class="detail-description" th:if="${evento.descricao}" th:text="${evento.descricao}"></p>
+        <dl class="event-facts">
+            <div>
+                <dt>Quando</dt>
+                <dd>
+                    <time th:datetime="${#temporals.format(evento.dataInicio, 'yyyy-MM-dd')}"
+                          th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">10/12/2026</time>
+                    <span th:if="${evento.dataFim != evento.dataInicio}">
+                        a <time th:datetime="${#temporals.format(evento.dataFim, 'yyyy-MM-dd')}"
+                                th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">12/12/2026</time>
+                    </span>
+                </dd>
+            </div>
+            <div>
+                <dt>Local</dt>
+                <dd th:text="${evento.local}">Campus Fortaleza</dd>
+            </div>
+        </dl>
+    </article>
+
+    <section class="activities-section" aria-labelledby="titulo-atividades">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Programação</p>
+                <h2 id="titulo-atividades">Atividades do evento</h2>
+            </div>
+        </div>
+        <div class="activity-list" th:if="${!#lists.isEmpty(evento.atividades)}">
+            <article class="activity-row" th:each="atividade : ${evento.atividades}">
+                <div class="activity-time">
+                    <time th:datetime="${#temporals.format(atividade.inicio, 'yyyy-MM-dd''T''HH:mm')}"
+                          th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy, HH:mm')}">10/12/2026, 09:00</time>
+                </div>
+                <div class="activity-copy">
+                    <p class="event-category" th:text="${atividade.tipo}">PALESTRA</p>
+                    <h3 th:text="${atividade.titulo}">Atividade</h3>
+                    <p th:text="${atividade.ministrante}">Ministrante</p>
+                </div>
+                <div class="activity-capacity">
+                    <strong th:text="${atividade.vagas}">30</strong>
+                    <span>vagas totais</span>
+                </div>
+            </article>
+        </div>
+        <div class="empty-state empty-activities" th:if="${#lists.isEmpty(evento.atividades)}">
+            <h3>A programação será divulgada em breve.</h3>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>
