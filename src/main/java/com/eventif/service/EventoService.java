@@ -1,15 +1,22 @@
 package com.eventif.service;
 
 import com.eventif.dto.EventoPublicoDto;
+import com.eventif.dto.EventoFormDto;
+import com.eventif.dto.EventoOrganizadorDto;
+import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
+import com.eventif.model.Categoria;
 import com.eventif.model.Evento;
 import com.eventif.model.StatusEvento;
+import com.eventif.model.Usuario;
 import com.eventif.repository.CategoriaRepository;
 import com.eventif.repository.EventoRepository;
+import com.eventif.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +29,13 @@ public class EventoService {
 
     private final EventoRepository eventoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository) {
+    public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository,
+                         UsuarioRepository usuarioRepository) {
         this.eventoRepository = eventoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +63,75 @@ public class EventoService {
         return categoriaRepository.findAll(Sort.by("nome")).stream()
                 .map(categoria -> new EventoPublicoDto.CategoriaOpcaoDto(categoria.getId(), categoria.getNome()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventoOrganizadorDto> listarMeusEventos(Long organizadorId) {
+        return eventoRepository.findByOrganizador_IdOrderByDataInicioAsc(organizadorId).stream()
+                .map(this::paraResumoOrganizador)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EventoFormDto buscarMeuEvento(Long id, Long organizadorId) {
+        Evento evento = buscarEventoProprio(id, organizadorId);
+        return paraFormulario(evento);
+    }
+
+    @Transactional
+    public void salvarMeuEvento(EventoFormDto dto, Long organizadorId) {
+        Evento evento;
+        if (dto.id() == null) {
+            Usuario organizador = usuarioRepository.findById(organizadorId)
+                    .orElseThrow(() -> new EntityNotFoundException("Organizador não encontrado"));
+            evento = new Evento();
+            evento.setOrganizador(organizador);
+            evento.setStatus(StatusEvento.RASCUNHO);
+        } else {
+            evento = buscarEventoProprio(dto.id(), organizadorId);
+        }
+        if (dto.dataFim().isBefore(dto.dataInicio())) {
+            throw new RegraDeNegocioException("Data de fim deve ser igual ou posterior à data de início.");
+        }
+        Categoria categoria = categoriaRepository.findById(dto.categoriaId())
+                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+
+        evento.setTitulo(dto.titulo().trim());
+        evento.setDescricao(dto.descricao());
+        evento.setLocal(dto.local().trim());
+        evento.setDataInicio(dto.dataInicio());
+        evento.setDataFim(dto.dataFim());
+        evento.setCategoria(categoria);
+        eventoRepository.save(evento);
+    }
+
+    @Transactional
+    public void excluirMeuEvento(Long id, Long organizadorId) {
+        eventoRepository.delete(buscarEventoProprio(id, organizadorId));
+    }
+
+    private Evento buscarEventoProprio(Long id, Long organizadorId) {
+        return eventoRepository.findByIdAndOrganizador_Id(id, organizadorId)
+                .orElseGet(() -> {
+                    if (eventoRepository.existsById(id)) {
+                        throw new AccessDeniedException("Acesso negado ao evento.");
+                    }
+                    throw new EntityNotFoundException("Evento não encontrado");
+                });
+    }
+
+    private EventoOrganizadorDto paraResumoOrganizador(Evento evento) {
+        return new EventoOrganizadorDto(
+                evento.getId(), evento.getTitulo(), evento.getLocal(), evento.getDataInicio(),
+                evento.getDataFim(), evento.getCategoria().getNome(), evento.getStatus()
+        );
+    }
+
+    private EventoFormDto paraFormulario(Evento evento) {
+        return new EventoFormDto(
+                evento.getId(), evento.getTitulo(), evento.getDescricao(), evento.getLocal(),
+                evento.getDataInicio(), evento.getDataFim(), evento.getCategoria().getId()
+        );
     }
 
     private EventoPublicoDto paraResumoPublico(Evento evento) {

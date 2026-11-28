@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface EventoRepository extends JpaRepository<Evento, Long> {
     Page<Evento> findByStatus(StatusEvento status, Pageable pageable);
@@ -16,4 +17,8 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
     Optional<Evento> findByIdAndStatus(Long id, StatusEvento status);
 
     boolean existsByCategoria_Id(Long categoriaId);
+
+    List<Evento> findByOrganizador_IdOrderByDataInicioAsc(Long organizadorId);
+
+    Optional<Evento> findByIdAndOrganizador_Id(Long id, Long organizadorId);
 }

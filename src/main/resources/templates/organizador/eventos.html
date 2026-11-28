@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Meus eventos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="content-width admin-page">
+    <div class="admin-heading">
+        <div>
+            <p class="section-kicker">Organização</p>
+            <h1>Meus eventos</h1>
+            <p>Crie e acompanhe os eventos sob sua responsabilidade.</p>
+        </div>
+        <a class="button button-dark" th:href="@{/organizador/eventos/novo}">Novo evento</a>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(eventos)}">
+        <h2>Você ainda não criou eventos.</h2>
+        <p>Seu próximo encontro acadêmico começa com um rascunho.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(eventos)}">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Período</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Status</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="evento : ${eventos}">
+                <td>
+                    <strong class="event-table-title" th:text="${evento.titulo}">Evento</strong>
+                    <span class="event-table-location" th:text="${evento.local}">Local</span>
+                </td>
+                <td>
+                    <time th:datetime="${#temporals.format(evento.dataInicio, 'yyyy-MM-dd')}"
+                          th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">10/12/2026</time>
+                    <span> a </span>
+                    <time th:datetime="${#temporals.format(evento.dataFim, 'yyyy-MM-dd')}"
+                          th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">12/12/2026</time>
+                </td>
+                <td th:text="${evento.nomeCategoria}">Categoria</td>
+                <td><span class="status-tag" th:text="${evento.status}">RASCUNHO</span></td>
+                <td class="table-actions">
+                    <a class="text-link" th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">Editar</a>
+                    <form th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}" method="post"
+                          onsubmit="return confirm('Este evento, suas atividades e inscrições serão removidos. Continuar?')">
+                        <button class="button-link-danger" type="submit">Remover</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>
