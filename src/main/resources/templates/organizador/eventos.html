@@ -47,6 +47,7 @@
                 <td th:text="${evento.nomeCategoria}">Categoria</td>
                 <td><span class="status-tag" th:text="${evento.status}">RASCUNHO</span></td>
                 <td class="table-actions">
+                    <a class="text-link" th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}">Atividades</a>
                     <a class="text-link" th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">Editar</a>
                     <form th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}" method="post"
                           onsubmit="return confirm('Este evento, suas atividades e inscrições serão removidos. Continuar?')">

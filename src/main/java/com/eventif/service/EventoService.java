@@ -128,7 +128,7 @@ public class EventoService {
         evento.setStatus(StatusEvento.ENCERRADO);
     }
 
-    private Evento buscarEventoProprio(Long id, Long organizadorId) {
+    Evento buscarEventoProprio(Long id, Long organizadorId) {
         return eventoRepository.findByIdAndOrganizador_Id(id, organizadorId)
                 .orElseGet(() -> {
                     if (eventoRepository.existsById(id)) {
