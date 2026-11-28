@@ -130,7 +130,7 @@ erDiagram
 As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
 O painel `/admin/categorias` permite criar, editar e remover categorias; categorias ligadas a eventos não podem ser removidas.
 O painel `/admin/usuarios` lista contas e permite conceder ou retirar `ROLE_ORGANIZADOR`, sem remover outros perfis.
-Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, e IDs de outros organizadores retornam 403.
+Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, seguem para `PUBLICADO` e podem ser encerrados como `ENCERRADO`. IDs de outros organizadores retornam 403.
 
 1. **Login web (`POST /login`) e API (`POST /auth/login`):**
    - Ambos validam credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.

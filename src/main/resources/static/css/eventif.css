@@ -193,7 +193,7 @@ textarea { min-height: 120px; resize: vertical; }
 .event-table-title, .event-table-location { display: block; }
 .event-table-location { margin-top: 0.25rem; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
 .status-tag { padding: 0.3rem 0.5rem; display: inline-block; color: var(--ink); background: #e8efeb; font-size: 0.75rem; font-weight: 700; }
-.table-actions { display: flex; align-items: center; gap: 1.2rem; }
+.table-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
 .table-actions form { margin: 0; }
 .role-tag { margin: 0.15rem 0.25rem 0.15rem 0; padding: 0.3rem 0.45rem; display: inline-block; color: var(--ink); background: #e8efeb; font-size: 0.73rem; font-weight: 700; }
 .button-small { min-height: 36px; padding: 0.45rem 0.7rem; font-size: 0.84rem; }

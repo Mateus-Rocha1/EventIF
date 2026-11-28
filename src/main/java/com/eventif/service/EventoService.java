@@ -110,6 +110,24 @@ public class EventoService {
         eventoRepository.delete(buscarEventoProprio(id, organizadorId));
     }
 
+    @Transactional
+    public void publicarMeuEvento(Long id, Long organizadorId) {
+        Evento evento = buscarEventoProprio(id, organizadorId);
+        if (evento.getStatus() != StatusEvento.RASCUNHO) {
+            throw new RegraDeNegocioException("Somente eventos em rascunho podem ser publicados.");
+        }
+        evento.setStatus(StatusEvento.PUBLICADO);
+    }
+
+    @Transactional
+    public void encerrarMeuEvento(Long id, Long organizadorId) {
+        Evento evento = buscarEventoProprio(id, organizadorId);
+        if (evento.getStatus() != StatusEvento.PUBLICADO) {
+            throw new RegraDeNegocioException("Somente eventos publicados podem ser encerrados.");
+        }
+        evento.setStatus(StatusEvento.ENCERRADO);
+    }
+
     private Evento buscarEventoProprio(Long id, Long organizadorId) {
         return eventoRepository.findByIdAndOrganizador_Id(id, organizadorId)
                 .orElseGet(() -> {

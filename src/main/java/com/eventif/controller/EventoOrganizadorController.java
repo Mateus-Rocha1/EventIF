@@ -85,6 +85,30 @@ public class EventoOrganizadorController {
         return "redirect:/organizador/eventos";
     }
 
+    @PostMapping("/{id}/publicar")
+    public String publicar(@PathVariable Long id, @AuthenticationPrincipal Usuario organizador,
+                           RedirectAttributes mensagens) {
+        try {
+            eventoService.publicarMeuEvento(id, organizador.getId());
+            mensagens.addFlashAttribute("mensagemSucesso", "Evento publicado.");
+        } catch (EntityNotFoundException | RegraDeNegocioException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+        }
+        return "redirect:/organizador/eventos";
+    }
+
+    @PostMapping("/{id}/encerrar")
+    public String encerrar(@PathVariable Long id, @AuthenticationPrincipal Usuario organizador,
+                           RedirectAttributes mensagens) {
+        try {
+            eventoService.encerrarMeuEvento(id, organizador.getId());
+            mensagens.addFlashAttribute("mensagemSucesso", "Evento encerrado.");
+        } catch (EntityNotFoundException | RegraDeNegocioException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+        }
+        return "redirect:/organizador/eventos";
+    }
+
     private void carregarCategorias(Model model) {
         model.addAttribute("categorias", eventoService.listarCategorias());
     }

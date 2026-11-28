@@ -52,6 +52,14 @@
                           onsubmit="return confirm('Este evento, suas atividades e inscrições serão removidos. Continuar?')">
                         <button class="button-link-danger" type="submit">Remover</button>
                     </form>
+                    <form th:if="${evento.status.name() == 'RASCUNHO'}"
+                          th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}" method="post">
+                        <button class="button button-dark button-small" type="submit">Publicar</button>
+                    </form>
+                    <form th:if="${evento.status.name() == 'PUBLICADO'}"
+                          th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}" method="post">
+                        <button class="button button-dark button-small" type="submit">Encerrar</button>
+                    </form>
                 </td>
             </tr>
             </tbody>
