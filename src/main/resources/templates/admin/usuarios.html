@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Usuários')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="content-width admin-page">
+    <div class="admin-heading">
+        <div>
+            <p class="section-kicker">Administração</p>
+            <h1>Usuários</h1>
+            <p>Conceda ou remova o perfil de organizador.</p>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(usuarios)}">
+        <h2>Nenhum usuário cadastrado.</h2>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(usuarios)}">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Email</th>
+                <th scope="col">Perfis</th>
+                <th scope="col">Conta</th>
+                <th scope="col">Ação</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="usuario : ${usuarios}">
+                <td th:text="${usuario.nome}">Nome</td>
+                <td th:text="${usuario.email}">email@ifce.edu.br</td>
+                <td>
+                    <span class="role-tag" th:each="perfil : ${usuario.perfis}"
+                          th:text="${#strings.replace(perfil, 'ROLE_', '')}">PARTICIPANTE</span>
+                </td>
+                <td th:text="${usuario.ativo ? 'Ativa' : 'Inativa'}">Ativa</td>
+                <td>
+                    <form th:action="@{/admin/usuarios/{id}/organizador(id=${usuario.id})}" method="post">
+                        <button class="button button-dark button-small" type="submit" name="conceder" value="true"
+                                th:unless="${#lists.contains(usuario.perfis, 'ROLE_ORGANIZADOR')}">Conceder</button>
+                        <button class="button-link-danger" type="submit" name="conceder" value="false"
+                                th:if="${#lists.contains(usuario.perfis, 'ROLE_ORGANIZADOR')}">Remover perfil</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

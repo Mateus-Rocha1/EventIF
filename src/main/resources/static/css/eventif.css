@@ -191,6 +191,8 @@ select, input { width: 100%; min-height: 46px; padding: 0.65rem 0.75rem; color: 
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 .table-actions { display: flex; align-items: center; gap: 1.2rem; }
 .table-actions form { margin: 0; }
+.role-tag { margin: 0.15rem 0.25rem 0.15rem 0; padding: 0.3rem 0.45rem; display: inline-block; color: var(--ink); background: #e8efeb; font-size: 0.73rem; font-weight: 700; }
+.button-small { min-height: 36px; padding: 0.45rem 0.7rem; font-size: 0.84rem; }
 .button-link-danger { padding: 0; color: var(--danger); border: 0; background: transparent; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .admin-form-page { width: min(100% - 2rem, 640px); margin: auto; padding-block: 3rem 5rem; }
 

@@ -1,6 +1,7 @@
 package com.eventif.service;
 
 import com.eventif.exception.RegraDeNegocioException;
+import com.eventif.dto.UsuarioResponseDto;
 import com.eventif.model.Perfil;
 import com.eventif.model.RefreshToken;
 import com.eventif.model.Usuario;
@@ -8,13 +9,14 @@ import com.eventif.repository.PerfilRepository;
 import com.eventif.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.transaction.Transactional;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Sort;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -24,6 +26,8 @@ import java.util.UUID;
 
 @Service
 public class UsuarioService implements UserDetailsService {
+
+    private static final String PERFIL_ORGANIZADOR = "ROLE_ORGANIZADOR";
 
     private final UsuarioRepository usuarioRepository;
     private final PerfilRepository perfilRepository;
@@ -45,6 +49,34 @@ public class UsuarioService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDto> listarUsuarios() {
+        return usuarioRepository.findAll(Sort.by("nome")).stream()
+                .map(UsuarioResponseDto::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public void alterarPerfilOrganizador(Long id, boolean conceder) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+        Perfil perfilOrganizador = perfilRepository.findByNome(PERFIL_ORGANIZADOR)
+                .orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_ORGANIZADOR não encontrado"));
+        List<Perfil> perfis = new ArrayList<>(usuario.getPerfis());
+        boolean possuiPerfil = perfis.stream().anyMatch(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
+
+        if (conceder && !possuiPerfil) {
+            perfis.add(perfilOrganizador);
+        } else if (!conceder && possuiPerfil) {
+            perfis.removeIf(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
+        } else {
+            return;
+        }
+
+        usuario.setPerfis(perfis);
+        usuarioRepository.save(usuario);
     }
 
     public void cadastrarParticipante(String email, String senha, String nome) {

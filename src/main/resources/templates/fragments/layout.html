@@ -16,6 +16,7 @@
     <nav class="site-nav" aria-label="Navegação principal">
         <a th:href="@{/}">Eventos</a>
         <a sec:authorize="hasRole('ADMIN')" class="nav-admin" th:href="@{/admin/categorias}">Categorias</a>
+        <a sec:authorize="hasRole('ADMIN')" class="nav-admin" th:href="@{/admin/usuarios}">Usuários</a>
         <a sec:authorize="isAnonymous()" th:href="@{/login}">Entrar</a>
         <a sec:authorize="isAnonymous()" class="nav-signup" th:href="@{/cadastro}">Criar conta</a>
         <span sec:authorize="isAuthenticated()" class="nav-user" sec:authentication="name">usuario@ifce.edu.br</span>
