@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Atividades')}" ></head>
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Atividades')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: cabecalho}"></div>
 <div th:replace="~{fragments/layout :: mensagens}"></div>
@@ -52,6 +52,8 @@
                 <td class="table-actions">
                     <a class="text-link"
                        th:href="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/editar(eventoId=${evento.id},atividadeId=${atividade.id})}">Editar</a>
+                    <a class="text-link"
+                       th:href="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/inscritos(eventoId=${evento.id},atividadeId=${atividade.id})}">Inscritos e presença</a>
                     <form th:action="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/excluir(eventoId=${evento.id},atividadeId=${atividade.id})}"
                           method="post"
                           onsubmit="return confirm('Esta atividade e todas as inscrições serão removidas. Continuar?')">

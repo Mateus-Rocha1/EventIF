@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Inscritos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="content-width admin-page">
+    <div class="admin-heading">
+        <div>
+            <a class="back-link" th:href="@{/organizador/eventos}">Voltar aos meus eventos</a>
+            <p class="section-kicker" th:text="${atividade.tituloEvento}">Evento</p>
+            <h1>Inscritos e presença</h1>
+            <p th:text="${atividade.tituloAtividade}">Atividade</p>
+        </div>
+        <a class="button button-dark"
+           th:href="@{/organizador/eventos/{eventoId}/atividades(eventoId=${eventoId})}">Voltar às atividades</a>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(atividade.inscritos)}">
+        <h2>Nenhuma inscrição nesta atividade.</h2>
+        <p>Os participantes inscritos aparecerão aqui.</p>
+    </div>
+
+    <form th:unless="${#lists.isEmpty(atividade.inscritos)}"
+          th:action="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/inscritos/presencas(eventoId=${eventoId},atividadeId=${atividadeId})}"
+          method="post">
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th scope="col">Participante</th>
+                    <th scope="col">Presença</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="inscrito : ${atividade.inscritos}">
+                    <td th:text="${inscrito.nome}">Nome do participante</td>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="inscricaoIdsPresentes" th:value="${inscrito.id}"
+                                   th:checked="${inscrito.presente}"
+                                   th:attr="aria-label=${'Marcar presença de ' + inscrito.nome}">
+                            Presente
+                        </label>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="button button-dark" type="submit">Salvar presenças</button>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>
