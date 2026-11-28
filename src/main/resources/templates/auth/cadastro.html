@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Criar conta')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="auth-page">
+    <section class="auth-panel" aria-labelledby="titulo-cadastro">
+        <a class="back-link" th:href="@{/}">Voltar à agenda</a>
+        <p class="section-kicker">Participe da conversa</p>
+        <h1 id="titulo-cadastro">Crie sua conta</h1>
+        <p class="auth-intro">Inscreva-se em atividades e acompanhe sua programação.</p>
+
+        <form class="auth-form" th:action="@{/cadastro}" th:object="${cadastroForm}" method="post">
+            <div class="form-field">
+                <label for="nome">Nome completo</label>
+                <input id="nome" type="text" th:field="*{nome}" autocomplete="name" required>
+                <p class="field-error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+            <div class="form-field">
+                <label for="senha">Senha</label>
+                <input id="senha" type="password" th:field="*{senha}" autocomplete="new-password" required>
+                <p class="field-error" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></p>
+            </div>
+            <button class="button button-dark auth-submit" type="submit">Criar conta</button>
+        </form>
+
+        <p class="auth-switch">Já tem conta? <a th:href="@{/login}">Entre aqui</a></p>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Categoria')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="admin-form-page">
+    <section class="auth-panel" aria-labelledby="titulo-categoria">
+        <a class="back-link" th:href="@{/admin/categorias}">Voltar às categorias</a>
+        <p class="section-kicker">Administração</p>
+        <h1 id="titulo-categoria" th:text="${form.id == null ? 'Nova categoria' : 'Editar categoria'}">Nova categoria</h1>
+
+        <form class="auth-form" th:action="@{/admin/categorias/salvar}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+            </div>
+            <div class="form-field">
+                <label for="nome">Nome da categoria</label>
+                <input id="nome" type="text" th:field="*{nome}" maxlength="255" required autofocus>
+                <p class="field-error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
+            <button class="button button-dark auth-submit" type="submit"
+                    th:text="${form.id == null ? 'Criar categoria' : 'Salvar alterações'}">Criar categoria</button>
+        </form>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

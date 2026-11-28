@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Atividade')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="admin-form-page">
+    <section class="auth-panel" aria-labelledby="titulo-atividade">
+        <a class="back-link" th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}">Voltar às atividades</a>
+        <p class="section-kicker" th:text="${evento.titulo}">Evento</p>
+        <h1 id="titulo-atividade" th:text="${form.id == null ? 'Nova atividade' : 'Editar atividade'}">Nova atividade</h1>
+
+        <form class="auth-form" th:action="@{/organizador/eventos/{id}/atividades/salvar(id=${evento.id})}"
+              th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+            </div>
+            <div class="form-field">
+                <label for="titulo">Título</label>
+                <input id="titulo" type="text" th:field="*{titulo}" maxlength="255" required>
+                <p class="field-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            </div>
+            <div class="form-field">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" th:field="*{tipo}" required>
+                    <option value="">Selecione um tipo</option>
+                    <option th:each="tipo : ${tiposAtividade}" th:value="${tipo}" th:text="${tipo}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></p>
+            </div>
+            <div class="form-field">
+                <label for="ministrante">Ministrante</label>
+                <input id="ministrante" type="text" th:field="*{ministrante}" maxlength="255" required>
+                <p class="field-error" th:if="${#fields.hasErrors('ministrante')}" th:errors="*{ministrante}"></p>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="inicio">Início</label>
+                    <input id="inicio" type="datetime-local" th:field="*{inicio}" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('inicio')}" th:errors="*{inicio}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="fim">Fim</label>
+                    <input id="fim" type="datetime-local" th:field="*{fim}" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('fim')}" th:errors="*{fim}"></p>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="cargaHoraria">Carga horária (horas)</label>
+                    <input id="cargaHoraria" type="number" th:field="*{cargaHoraria}" min="1" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('cargaHoraria')}" th:errors="*{cargaHoraria}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="vagas">Vagas</label>
+                    <input id="vagas" type="number" th:field="*{vagas}" min="1" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('vagas')}" th:errors="*{vagas}"></p>
+                </div>
+            </div>
+            <button class="button button-dark auth-submit" type="submit"
+                    th:text="${form.id == null ? 'Criar atividade' : 'Salvar alterações'}">Criar atividade</button>
+        </form>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

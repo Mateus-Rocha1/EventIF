@@ -1,0 +1,42 @@
+package com.eventif.repository;
+
+import com.eventif.model.Inscricao;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
+    interface ContagemPorAtividade {
+        Long getAtividadeId();
+
+        Long getQuantidade();
+    }
+
+    @EntityGraph(attributePaths = "usuario")
+    List<Inscricao> findByAtividade_IdOrderByUsuario_NomeAsc(Long atividadeId);
+
+    @EntityGraph(attributePaths = {"atividade", "atividade.evento"})
+    List<Inscricao> findByUsuario_IdOrderByAtividade_InicioAsc(Long usuarioId);
+
+    @EntityGraph(attributePaths = "atividade")
+    List<Inscricao> findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
+            Long usuarioId, Long eventoId);
+
+    Optional<Inscricao> findByIdAndUsuario_Id(Long id, Long usuarioId);
+
+    List<Inscricao> findByAtividade_Id(Long atividadeId);
+
+    boolean existsByUsuario_IdAndAtividade_Id(Long usuarioId, Long atividadeId);
+
+    long countByAtividade_Id(Long atividadeId);
+
+    @Query("select inscricao.atividade.id as atividadeId, count(inscricao.id) as quantidade "
+            + "from Inscricao inscricao where inscricao.atividade.id in :atividadeIds "
+            + "group by inscricao.atividade.id")
+    List<ContagemPorAtividade> contarPorAtividadeIds(@Param("atividadeIds") Collection<Long> atividadeIds);
+}
