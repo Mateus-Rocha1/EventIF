@@ -11,6 +11,7 @@ import com.eventif.model.StatusEvento;
 import com.eventif.model.Usuario;
 import com.eventif.repository.CategoriaRepository;
 import com.eventif.repository.EventoRepository;
+import com.eventif.repository.InscricaoRepository;
 import com.eventif.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class EventoService {
@@ -30,12 +33,14 @@ public class EventoService {
     private final EventoRepository eventoRepository;
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final InscricaoRepository inscricaoRepository;
 
     public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository,
-                         UsuarioRepository usuarioRepository) {
+                         UsuarioRepository usuarioRepository, InscricaoRepository inscricaoRepository) {
         this.eventoRepository = eventoRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.inscricaoRepository = inscricaoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -52,8 +57,16 @@ public class EventoService {
     public EventoPublicoDto buscarPublicado(Long id) {
         Evento evento = eventoRepository.findByIdAndStatus(id, StatusEvento.PUBLICADO)
                 .orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
-        List<EventoPublicoDto.AtividadePublicaDto> atividades = evento.getAtividades().stream()
-                .map(this::paraAtividadePublica)
+        List<Atividade> atividadesEvento = evento.getAtividades();
+        Map<Long, Long> inscricoesPorAtividade = new HashMap<>();
+        if (!atividadesEvento.isEmpty()) {
+            List<Long> atividadeIds = atividadesEvento.stream().map(Atividade::getId).toList();
+            inscricaoRepository.contarPorAtividadeIds(atividadeIds).forEach(contagem ->
+                    inscricoesPorAtividade.put(contagem.getAtividadeId(), contagem.getQuantidade()));
+        }
+        List<EventoPublicoDto.AtividadePublicaDto> atividades = atividadesEvento.stream()
+                .map(atividade -> paraAtividadePublica(atividade,
+                        inscricoesPorAtividade.getOrDefault(atividade.getId(), 0L)))
                 .toList();
         return paraResumoPublico(evento, atividades);
     }
@@ -164,10 +177,11 @@ public class EventoService {
         );
     }
 
-    private EventoPublicoDto.AtividadePublicaDto paraAtividadePublica(Atividade atividade) {
+    private EventoPublicoDto.AtividadePublicaDto paraAtividadePublica(Atividade atividade, long inscricoes) {
         return new EventoPublicoDto.AtividadePublicaDto(
-                atividade.getTitulo(), atividade.getTipo().name(), atividade.getMinistrante(),
-                atividade.getInicio(), atividade.getFim(), atividade.getCargaHoraria(), atividade.getVagas()
+                atividade.getId(), atividade.getTitulo(), atividade.getTipo().name(), atividade.getMinistrante(),
+                atividade.getInicio(), atividade.getFim(), atividade.getCargaHoraria(),
+                Math.max(0L, atividade.getVagas() - inscricoes)
         );
     }
 }

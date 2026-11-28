@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: cabecalhoPagina(${evento.titulo})}"></head>
 <body>
 <div th:replace="~{fragments/layout :: cabecalho}"></div>
@@ -49,8 +50,16 @@
                     <p th:text="${atividade.ministrante}">Ministrante</p>
                 </div>
                 <div class="activity-capacity">
-                    <strong th:text="${atividade.vagas}">30</strong>
-                    <span>vagas totais</span>
+                    <strong th:text="${atividade.vagasRestantes}">30</strong>
+                    <span>vagas restantes</span>
+                    <form sec:authorize="hasRole('PARTICIPANTE')" th:if="${atividade.vagasRestantes > 0}"
+                          th:action="@{/participante/eventos/{eventoId}/atividades/{atividadeId}/inscricao(eventoId=${evento.id},atividadeId=${atividade.id})}"
+                          method="post">
+                        <button class="button button-dark button-small" type="submit">Inscrever-se</button>
+                    </form>
+                    <a sec:authorize="isAnonymous()" th:if="${atividade.vagasRestantes > 0}"
+                       th:href="@{/login}">Entre para se inscrever</a>
+                    <span th:if="${atividade.vagasRestantes == 0}">Vagas esgotadas</span>
                 </div>
             </article>
         </div>

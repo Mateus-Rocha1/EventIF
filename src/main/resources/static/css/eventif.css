@@ -159,7 +159,7 @@ textarea { min-height: 120px; resize: vertical; }
 .event-facts dd { margin: 0; color: var(--ink); font-weight: 650; }
 .activities-section { padding-top: 3.5rem; }
 .activity-list { margin-top: 1.5rem; background: var(--white); border-top: 1px solid var(--line); }
-.activity-row { padding: 1.4rem; display: grid; grid-template-columns: 145px 1fr 75px; align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--line); }
+.activity-row { padding: 1.4rem; display: grid; grid-template-columns: 145px minmax(0, 1fr) minmax(130px, max-content); align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--line); }
 .activity-time { color: var(--ink); font-weight: 700; }
 .activity-copy h3 { margin-bottom: 0.35rem; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
 .activity-copy p:last-child { margin: 0; color: var(--muted); font-size: 0.9rem; }

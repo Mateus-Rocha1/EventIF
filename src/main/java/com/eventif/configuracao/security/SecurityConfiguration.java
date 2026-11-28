@@ -52,6 +52,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/organizador/cadastro").hasRole("ADMIN")
                         .requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/participante/**").hasRole("PARTICIPANTE")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)

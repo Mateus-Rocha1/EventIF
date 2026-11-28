@@ -16,13 +16,14 @@ public record EventoPublicoDto(
         List<AtividadePublicaDto> atividades
 ) {
     public record AtividadePublicaDto(
+            Long id,
             String titulo,
             String tipo,
             String ministrante,
             LocalDateTime inicio,
             LocalDateTime fim,
             Integer cargaHoraria,
-            Integer vagas
+            long vagasRestantes
     ) {
     }
 
