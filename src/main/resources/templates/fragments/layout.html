@@ -18,6 +18,7 @@
         <a sec:authorize="hasRole('ADMIN')" class="nav-panel-link" th:href="@{/admin/categorias}">Categorias</a>
         <a sec:authorize="hasRole('ADMIN')" class="nav-panel-link" th:href="@{/admin/usuarios}">Usuários</a>
         <a sec:authorize="hasRole('ORGANIZADOR')" class="nav-panel-link" th:href="@{/organizador/eventos}">Meus eventos</a>
+        <a sec:authorize="hasRole('PARTICIPANTE')" class="nav-panel-link" th:href="@{/participante/inscricoes}">Minhas inscrições</a>
         <a sec:authorize="isAnonymous()" th:href="@{/login}">Entrar</a>
         <a sec:authorize="isAnonymous()" class="nav-signup" th:href="@{/cadastro}">Criar conta</a>
         <span sec:authorize="isAuthenticated()" class="nav-user" sec:authentication="name">usuario@ifce.edu.br</span>

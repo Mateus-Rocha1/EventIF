@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
     interface ContagemPorAtividade {
@@ -18,6 +19,11 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     @EntityGraph(attributePaths = "usuario")
     List<Inscricao> findByAtividade_IdOrderByUsuario_NomeAsc(Long atividadeId);
+
+    @EntityGraph(attributePaths = {"atividade", "atividade.evento"})
+    List<Inscricao> findByUsuario_IdOrderByAtividade_InicioAsc(Long usuarioId);
+
+    Optional<Inscricao> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
     List<Inscricao> findByAtividade_Id(Long atividadeId);
 

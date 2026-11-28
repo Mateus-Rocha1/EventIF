@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecalhoPagina('EventIF | Minhas inscrições')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: cabecalho}"></div>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="content-width admin-page">
+    <div class="admin-heading">
+        <div>
+            <p class="section-kicker">Participante</p>
+            <h1>Minhas inscrições</h1>
+            <p>Acompanhe suas atividades e presenças.</p>
+        </div>
+        <a class="button button-dark" th:href="@{/}">Ver eventos</a>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(inscricoes)}">
+        <h2>Você ainda não se inscreveu em atividades.</h2>
+        <p>Explore a agenda para encontrar sua próxima atividade.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(inscricoes)}">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Atividade</th>
+                <th scope="col">Início</th>
+                <th scope="col">Presença</th>
+                <th scope="col">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="inscricao : ${inscricoes}">
+                <td th:text="${inscricao.tituloEvento}">Evento</td>
+                <td th:text="${inscricao.tituloAtividade}">Atividade</td>
+                <td>
+                    <time th:datetime="${inscricao.inicio}"
+                          th:text="${#temporals.format(inscricao.inicio, 'dd/MM/yyyy HH:mm')}">10/12/2026 09:00</time>
+                </td>
+                <td th:text="${inscricao.presente ? 'Presente' : 'Não registrada'}">Não registrada</td>
+                <td class="table-actions">
+                    <form th:if="${inscricao.podeCancelar}"
+                          th:action="@{/participante/inscricoes/{id}/cancelar(id=${inscricao.id})}" method="post">
+                        <button class="button-link-danger" type="submit">Cancelar inscrição</button>
+                    </form>
+                    <span class="status-tag" th:unless="${inscricao.podeCancelar}">Cancelamento encerrado</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: rodape}"></div>
+</body>
+</html>

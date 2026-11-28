@@ -1,6 +1,7 @@
 package com.eventif.service;
 
 import com.eventif.dto.AtividadeInscritosDto;
+import com.eventif.dto.MinhaInscricaoDto;
 import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
 import com.eventif.model.Evento;
@@ -58,6 +59,24 @@ public class InscricaoService {
                 .forEach(inscricao -> inscricao.setPresente(presentes.contains(inscricao.getId())));
     }
 
+    @Transactional(readOnly = true)
+    public List<MinhaInscricaoDto> listarMinhasInscricoes(Long participanteId) {
+        LocalDateTime agora = LocalDateTime.now();
+        return inscricaoRepository.findByUsuario_IdOrderByAtividade_InicioAsc(participanteId).stream()
+                .map(inscricao -> paraMinhaInscricao(inscricao, agora))
+                .toList();
+    }
+
+    @Transactional
+    public void cancelar(Long inscricaoId, Long participanteId) {
+        Inscricao inscricao = inscricaoRepository.findByIdAndUsuario_Id(inscricaoId, participanteId)
+                .orElseThrow(() -> new EntityNotFoundException("Inscrição não encontrada."));
+        if (!LocalDateTime.now().isBefore(inscricao.getAtividade().getInicio())) {
+            throw new RegraDeNegocioException("A inscrição só pode ser cancelada antes do início da atividade.");
+        }
+        inscricaoRepository.delete(inscricao);
+    }
+
     @Transactional
     public void inscrever(Long eventoId, Long atividadeId, Long participanteId) {
         Atividade atividade = atividadeRepository.buscarParaInscricao(atividadeId)
@@ -93,6 +112,14 @@ public class InscricaoService {
     private AtividadeInscritosDto.InscritoDto paraDto(Inscricao inscricao) {
         return new AtividadeInscritosDto.InscritoDto(
                 inscricao.getId(), inscricao.getUsuario().getNome(), inscricao.isPresente()
+        );
+    }
+
+    private MinhaInscricaoDto paraMinhaInscricao(Inscricao inscricao, LocalDateTime agora) {
+        Atividade atividade = inscricao.getAtividade();
+        return new MinhaInscricaoDto(
+                inscricao.getId(), atividade.getEvento().getTitulo(), atividade.getTitulo(),
+                atividade.getInicio(), inscricao.isPresente(), agora.isBefore(atividade.getInicio())
         );
     }
 }
