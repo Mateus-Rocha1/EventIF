@@ -1,5 +1,6 @@
 package com.eventif.dto;
 
+import com.eventif.model.Atividade;
 import com.eventif.model.TipoAtividade;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -32,4 +33,16 @@ public record AtividadeFormDto(
         @Positive(message = "Número de vagas deve ser maior que zero")
         Integer vagas
 ) {
+    public static AtividadeFormDto toDto(Atividade atividade) {
+        return new AtividadeFormDto(
+                atividade.getId(),
+                atividade.getTitulo(),
+                atividade.getTipo(),
+                atividade.getMinistrante(),
+                atividade.getInicio(),
+                atividade.getFim(),
+                atividade.getCargaHoraria(),
+                atividade.getVagas()
+        );
+    }
 }

@@ -1,5 +1,6 @@
 package com.eventif.dto;
 
+import com.eventif.model.Evento;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,4 +23,15 @@ public record EventoFormDto(
         @NotNull(message = "Categoria é obrigatória")
         Long categoriaId
 ) {
+    public static EventoFormDto toDto(Evento evento) {
+        return new EventoFormDto(
+                evento.getId(),
+                evento.getTitulo(),
+                evento.getDescricao(),
+                evento.getLocal(),
+                evento.getDataInicio(),
+                evento.getDataFim(),
+                evento.getCategoria().getId()
+        );
+    }
 }
