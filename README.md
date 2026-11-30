@@ -8,7 +8,7 @@ O sistema atende a três públicos autenticados e visitantes:
 - **Organizador (`ROLE_ORGANIZADOR`):** cria e gerencia seus próprios eventos e atividades e registra a presença dos participantes.
 - **Administrador (`ROLE_ADMIN`):** gerencia categorias de eventos e define quem é organizador.
 
-> 📄 Para detalhes técnicos sobre o modelo de dados, camadas e segurança, consulte a [Documentação de Arquitetura](docs/arquitetura.md).
+> 📄 Para detalhes técnicos sobre o modelo de dados, camadas e segurança, consulte a [Documentação de Arquitetura](docs/arquitetura.md) e a [Documentação de Segurança](docs/segurança.md).
 
 ---
 
@@ -74,7 +74,7 @@ O sistema atende a três públicos autenticados e visitantes:
 
 ## 🧪 Usuários de Teste (Ambiente de Desenvolvimento)
 
-> ⚠️ **Nota:** Os usuários abaixo são criados automaticamente pela migration repetível (`src/main/resources/db/dev/R__INSERT_USUARIOS_TESTE.sql`), que só é executada quando o perfil `SPRING_PROFILES_ACTIVE=dev` está ativo (`application-dev.properties`). Em produção (`SPRING_PROFILES_ACTIVE=prod`), apenas `classpath:db/migration` é carregado.
+> ⚠️ **Nota:** Os usuários abaixo e os dados iniciais de exemplo (2 categorias, 2 eventos e 4 atividades) são criados automaticamente pelas migrations repetíveis (`src/main/resources/db/dev/R__INSERT_USUARIOS_TESTE.sql` e `R__SEED_DADOS_EXEMPLO.sql`), executadas quando o perfil `SPRING_PROFILES_ACTIVE=dev` está ativo (`application-dev.properties`). Em produção (`SPRING_PROFILES_ACTIVE=prod`), apenas `classpath:db/migration` é carregado.
 
 | Perfil | Role | E-mail | Senha |
 | :--- | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ eventif/
 │   │   └── resources/
 │   │       ├── db/
 │   │       │   ├── migration/             # Scripts SQL de schema e perfis (V1 a V8 — dev e prod)
-│   │       │   └── dev/                   # Seed repetível de usuários de teste (R__ — apenas dev)
+│   │       │   └── dev/                   # Seeds repetíveis de usuários, categorias, eventos e atividades (R__ — apenas dev)
 │   │       ├── static/                    # Arquivos estáticos (CSS, JS, imagens)
 │   │       ├── templates/                 # Templates HTML renderizados no servidor (Thymeleaf)
 │   │       ├── application.properties     # Configurações comuns do Spring Boot e JPA

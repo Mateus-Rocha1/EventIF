@@ -8,7 +8,7 @@ O sistema atende a quatro perfis de acesso:
 - **Visitante (Anônimo):** consulta eventos publicados e realiza autocadastro como participante.
 - **Participante (`ROLE_PARTICIPANTE`):** inscreve-se em atividades, cancela inscrições e emite certificados das atividades em que teve presença registrada.
 - **Organizador (`ROLE_ORGANIZADOR`):** cria e gerencia seus próprios eventos e atividades, além de registrar a presença dos inscritos.
-- **Administrador (`ROLE_ADMIN`):** gerencia categorias de eventos e cadastra/define organizadores e administradores.
+- **Administrador (`ROLE_ADMIN`):** gerencia categorias de eventos e concede ou remove o perfil de organizador dos usuários.
 
 ---
 
@@ -166,3 +166,4 @@ O schema é validado pelo Hibernate (`spring.jpa.hibernate.ddl-auto=validate`) e
 
 ### Migrations de Desenvolvimento (`src/main/resources/db/dev/` — apenas `dev` via `application-dev.properties`)
 - `R__INSERT_USUARIOS_TESTE.sql` — Migration repetível que cria os 3 usuários de teste (`admin@eventif.com`, `organizador@eventif.com`, `participante@eventif.com`) com senhas criptografadas via `pgcrypto` (BCrypt).
+- `R__SEED_DADOS_EXEMPLO.sql` — Migration repetível que insere as 2 categorias, 2 eventos publicados e 4 atividades de exemplo (requisito RT04).

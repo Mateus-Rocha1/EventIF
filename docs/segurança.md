@@ -103,15 +103,15 @@ sequenceDiagram
         UR-->>SF: Usuario (com perfis)
         SF->>SC: setAuthentication(UsernamePasswordAuthenticationToken)
     else Access Token ausente ou expirado
-        SF->>CS: lerRefreshTokenDoCookie(request)
+        SF->>RT: tentarRenovarComRefreshToken(request, response)
+        RT->>CS: lerRefreshTokenDoCookie(request)
         alt Refresh Token presente e dentro da validade (1h / 8h)
-            SF->>RT: trocaORefreshToken(uuid)
-            RT-->>SF: Novo RefreshToken (UUID rotacionado)
-            SF->>JWT: gerarToken(usuario, 15 min)
-            SF-->>U: Set-Cookie: novos jwt_token_eventif e jwt_refresh_token_eventif
-            SF->>SC: setAuthentication(UsernamePasswordAuthenticationToken)
+            RT->>RT: trocaORefreshToken(uuid)
+            RT->>JWT: gerarToken(usuario, 15 min)
+            RT-->>U: Set-Cookie: novos jwt_token_eventif e jwt_refresh_token_eventif
+            RT->>SC: setAuthentication(UsernamePasswordAuthenticationToken)
         else Refresh Token ausente ou expirado
-            SF->>SC: clearContext()
+            RT->>SC: clearContext()
         end
     end
     SF->>SF: filterChain.doFilter(request, response)
@@ -119,15 +119,15 @@ sequenceDiagram
 
 1. O `SecurityFilter` extrai o valor do cookie `jwt_token_eventif`.
 2. Se existir e for válido, recupera o `Usuario` ativo do banco pelo `email` (`subject`) e registra suas `authorities` (`ROLE_PARTICIPANTE`, `ROLE_ORGANIZADOR`, `ROLE_ADMIN`) no `SecurityContextHolder`.
-3. Se o Access Token de 15 minutos tiver expirado, o `SecurityFilter` lê automaticamente o cookie `jwt_refresh_token_eventif` e chama `RefreshTokenService.trocaORefreshToken(uuid)`:
+3. Se o Access Token de 15 minutos tiver expirado (contexto ainda sem autenticação), o `SecurityFilter` delega para `RefreshTokenService.tentarRenovarComRefreshToken(request, response)`:
    - Se `agora > expiraEm` (mais de 1h de inatividade) **ou** `agora > sessaoExpiraEm` (mais de 8h desde o login inicial), o registro é apagado do banco e o contexto é limpo.
-   - Caso válido, aplica **Refresh Token Rotation**: gera um **novo `UUID`**, estende `expiraEm` em mais 1 hora (mantendo o limite absoluto `sessaoExpiraEm` original de 8h), envia os novos cookies na resposta HTTP e mantém o usuário autenticado sem interromper a navegação.
+   - Caso válido, aplica **Refresh Token Rotation**: gera um **novo `UUID`**, estende `expiraEm` em mais 1 hora (mantendo o limite absoluto `sessaoExpiraEm` original de 8h), envia os novos cookies na resposta HTTP e autentica o usuário no `SecurityContextHolder` sem interromper a navegação.
 
 ---
 
 ### 4.3. Fluxo de Logout (`POST /logout`)
 
-1. Ao clicar em *"Sair"* no cabeçalho (`templates/fragments/layout.html`), o formulário envia `POST /logout`.
+1. Ao clicar em *"Sair"* no cabeçalho (`templates/fragments/layout.html`), o formulário envia `POST /logout` (o filtro de logout padrão de `HttpSession` do Spring Security fica desabilitado com `.logout(logout -> logout.disable())` para que a rota seja processada pelo `AuthController.logout`).
 2. O `UsuarioService.realizarLogout(request)` lê o cookie `jwt_refresh_token_eventif` e remove o registro correspondente da tabela `refresh_token` no PostgreSQL.
 3. Retorna dois cookies com valor vazio (`""`) e `Max-Age=0`, instruindo o navegador a apagar imediatamente `jwt_token_eventif` e `jwt_refresh_token_eventif`.
 
@@ -137,11 +137,14 @@ sequenceDiagram
 
 Como o navegador anexa cookies automaticamente em submissões de formulários HTML (`<form method="post">`), o sistema mantém a proteção contra **Cross-Site Request Forgery (CSRF)** ativa sem abrir mão da arquitetura Stateless:
 
-1. **Repositório em Cookie (Double Submit Cookie):**
+1. **Repositório em Cookie (Double Submit Cookie) e Estratégia Stateless:**
    Configurado em `SecurityConfiguration` com:
    ```java
-   .csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository()))
+   .csrf(csrf -> csrf
+           .csrfTokenRepository(new CookieCsrfTokenRepository())
+           .sessionAuthenticationStrategy((authentication, request, response) -> {}))
    ```
+   - O `sessionAuthenticationStrategy` vazio impede que o `SessionManagementFilter` apague o cookie `XSRF-TOKEN` a cada requisição autenticada pelo `SecurityFilter` (como requisições de arquivos estáticos `/css/**`), mantendo o cookie `XSRF-TOKEN` estável durante a navegação stateless.
 2. **Integração Automática com o Thymeleaf:**
    - Ao renderizar qualquer página que contenha `<form th:action="@{...}" method="post">`, o Spring Security gera um token CSRF, envia-o no cookie `XSRF-TOKEN` e o processador do Thymeleaf insere automaticamente o campo oculto:
      ```html
@@ -158,7 +161,8 @@ A autorização ocorre em três níveis complementares:
 ### 6.1. Autorização por Rota (`SecurityFilterChain`)
 Definida em `SecurityConfiguration`:
 - **Públicas (`permitAll`):**
-  - `GET /`, `GET /eventos/**`, `GET /login`, `GET /cadastro`, `GET /error` e arquivos estáticos (`/css/**`, `/js/**`, `/images/**`, `/favicon.ico`)
+  - `/error` (qualquer método HTTP)
+  - `GET /`, `GET /eventos/**`, `GET /login`, `GET /cadastro` e arquivos estáticos (`/css/**`, `/js/**`, `/images/**`, `/favicon.ico`)
   - `POST /login`, `POST /cadastro`
 - **Participante (`hasRole("PARTICIPANTE")`):**
   - `/participante/**` (inscrição em atividades, listagem de *"Minhas inscrições"*, cancelamento e emissão de certificado)
