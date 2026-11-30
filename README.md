@@ -64,12 +64,11 @@ O sistema atende a três públicos autenticados e visitantes:
    docker compose up --build
    ```
 
-### 🌐 URLs de Acesso
+### 🌐 URL de Acesso
 
 | Serviço | Descrição | URL |
 | :--- | :--- | :--- |
 | **Aplicação Web** | Interface web renderizada no servidor (Thymeleaf) | [http://localhost:8080](http://localhost:8080) |
-| **Swagger UI** | Documentação interativa dos endpoints (OpenAPI) | [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) |
 
 ---
 
@@ -90,14 +89,16 @@ O sistema atende a três públicos autenticados e visitantes:
 ```text
 eventif/
 ├── docs/
-│   └── arquitetura.md                 # Documentação arquitetural e diagrama ER
+│   ├── arquitetura.md                 # Documentação arquitetural e diagrama ER
+│   ├── especificação.pdf              # Especificação oficial do projeto
+│   └── segurança.md                   # Fluxos de autenticação, JWT, Cookies e CSRF
 ├── src/
 │   ├── main/
 │   │   ├── java/com/eventif/
 │   │   │   ├── configuracao/security/ # Configuração do Spring Security 6 e filtro JWT
-│   │   │   ├── controller/            # Controllers web e endpoints de autenticação/perfis
+│   │   │   ├── controller/            # Controllers web Spring MVC (Thymeleaf)
 │   │   │   ├── dto/                   # Records de requisição e resposta com Bean Validation
-│   │   │   ├── exception/             # Handler global de exceções e exceções de negócio
+│   │   │   ├── exception/             # Exceções de regra de negócio
 │   │   │   ├── model/                 # 6 Entidades JPA obrigatórias + RefreshToken + Enums
 │   │   │   ├── repository/            # Interfaces Spring Data JPA
 │   │   │   └── service/               # Regras de negócio, JWT, Cookies e Refresh Token
@@ -125,8 +126,7 @@ eventif/
 ### Extras Implementados
 - **Containerização completa:** `Dockerfile` e `docker-compose.yml` com *healthcheck* no PostgreSQL e volume persistente.
 - **Versionamento de banco com Flyway:** migrations separadas por entidade (`V1` a `V8`) com validação estrita do schema (`ddl-auto=validate`).
-- **Autenticação com JWT + Cookies `HttpOnly` + Rotação de Refresh Token:** proteção contra leitura de token via JavaScript (XSS) e renovação transparente de sessão.
-- **Documentação interativa com Swagger UI (Springdoc OpenAPI).**
+- **Autenticação Stateless com JWT + Cookies `HttpOnly` + Rotação de Refresh Token + CSRF em Cookie:** proteção contra leitura de token via JavaScript (XSS), proteção contra CSRF sem `HttpSession` e renovação transparente de sessão no filtro de segurança.
 - **Auditoria JPA (`@EnableJpaAuditing`):** rastreamento automático de `criadoEm` e `atualizadoEm`.
 
 ### O que ficou faltando / Próximas Etapas

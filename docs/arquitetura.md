@@ -22,8 +22,7 @@ O sistema atende a quatro perfis de acesso:
 | **Persistência & ORM** | Spring Data JPA / Hibernate 6 |
 | **Versionamento de Banco** | Flyway (`V1` a `V8`) |
 | **Banco de Dados** | PostgreSQL 16 (Produção/Dev) / H2 (apenas escopo `test`) |
-| **Segurança** | Spring Security 6 + JWT (`java-jwt`) em Cookies `HttpOnly` + Refresh Token |
-| **Documentação da API** | Springdoc OpenAPI / Swagger UI |
+| **Segurança** | Spring Security 6 + JWT (`java-jwt`) em Cookies `HttpOnly` + Refresh Token + CSRF em Cookie |
 | **Infraestrutura** | Docker & Docker Compose |
 
 ---
@@ -34,10 +33,10 @@ O projeto segue o padrão de arquitetura em camadas no pacote base `com.eventif`
 
 ```text
 com.eventif
-├── configuracao.security  # SecurityConfiguration (SecurityFilterChain) e SecurityFilter (validação JWT via cookie)
-├── controller             # Endpoints HTTP/MVC (AuthController, OrganizadorController, AdminController, etc.)
+├── configuracao.security  # SecurityConfiguration (SecurityFilterChain) e SecurityFilter (validação JWT e refresh via cookie)
+├── controller             # Controllers Spring MVC / Thymeleaf
 ├── dto                    # Objetos de transferência e validação de entrada/saída (Records com Jakarta Validation)
-├── exception              # Tratamento global de erros (@RestControllerAdvice) e exceções de domínio
+├── exception              # Exceções de regra de negócio do domínio
 ├── model                  # Entidades JPA e Enums do domínio
 ├── repository             # Interfaces Spring Data JPA
 └── service                # Regras de negócio, autenticação, emissão/rotação de tokens e manipulação de cookies
@@ -132,20 +131,21 @@ O painel `/admin/categorias` permite criar, editar e remover categorias; categor
 O painel `/admin/usuarios` lista contas e permite conceder ou retirar `ROLE_ORGANIZADOR`, sem remover outros perfis.
 Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, seguem para `PUBLICADO` e podem ser encerrados como `ENCERRADO`. Em cada evento, gerenciam atividades em `/organizador/eventos/{id}/atividades` e inscrições em `/organizador/eventos/{id}/atividades/{atividadeId}/inscritos`, onde registram presença. Participantes podem ver vagas restantes, inscrever-se em eventos publicados, consultar `/participante/inscricoes`, cancelar antes do início da atividade e imprimir certificados de eventos encerrados quando houver presença. Duplicidade e lotação são bloqueadas no serviço. O período de cada atividade deve caber no período do evento. IDs de outros organizadores retornam 403.
 
-1. **Login web (`POST /login`) e API (`POST /auth/login`):**
-   - Ambos validam credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.
+1. **Login web (`POST /login`):**
+   - Valida credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.
    - Emite um **Access Token JWT** (curta duração, 15 min) salvo no cookie `HttpOnly` `jwt_token_eventif` (`Path=/`).
-   - Emite um **Refresh Token** persistido no banco (1h de validade, limite de sessão de 8h) salvo no cookie `HttpOnly` `jwt_refresh_token_eventif` (`Path=/auth`).
-   - O cookie `Secure` fica ligado em `prod`. Formulários web incluem token CSRF; clientes da API obtêm o token em `GET /auth/csrf` e enviam o valor no cabeçalho indicado.
-2. **Filtro de Requisições (`SecurityFilter`):**
+   - Emite um **Refresh Token** persistido no banco (1h de validade, limite de sessão de 8h) salvo no cookie `HttpOnly` `jwt_refresh_token_eventif` (`Path=/`).
+   - O cookie `Secure` fica ligado em `prod`. Os formulários Thymeleaf incluem proteção CSRF Stateless via `CookieCsrfTokenRepository`.
+2. **Filtro de Requisições e Renovação Transparente (`SecurityFilter`):**
    - Intercepta cada requisição, lê o cookie `jwt_token_eventif`, valida a assinatura HMAC256 do JWT, carrega a entidade `Usuario` ativa do banco e popula o `SecurityContextHolder`.
-3. **Renovação (`POST /auth/refresh`) e Logout (`POST /auth/sair` ou `DELETE /auth/logout`):**
-   - O refresh rotaciona o UUID do `RefreshToken` no banco e emite novos cookies.
-   - O logout remove o `RefreshToken` do banco e limpa os dois cookies (`Max-Age=0`).
+   - Se o Access Token tiver expirado mas o cookie `jwt_refresh_token_eventif` for válido, rotaciona o `RefreshToken` no banco automaticamente e emite novos cookies na resposta.
+3. **Logout (`POST /auth/sair`):**
+   - Remove o `RefreshToken` do banco e limpa os dois cookies (`Max-Age=0`).
 4. **Regras de Acesso por Rota (`SecurityConfiguration`):**
-   - **Públicas (`permitAll`):** `GET /`, `GET /eventos/**`, `/login`, `/cadastro`, `POST /login`, `POST /cadastro`, `POST /auth/login`, `POST /auth/cadastro-participante`, `POST /auth/refresh`, `DELETE /auth/logout`, `GET /auth/csrf` e Swagger (`/swagger-ui/**`, `/v3/api-docs/**`).
-   - **Organizador (`ROLE_ORGANIZADOR`):** `/organizador/**` (exceto `POST /organizador/cadastro`, restrito a `ROLE_ADMIN`).
-   - **Administrador (`ROLE_ADMIN`):** `/admin/**` e `POST /organizador/cadastro`.
+   - **Públicas (`permitAll`):** `GET /`, `GET /eventos/**`, `GET /login`, `GET /cadastro`, `POST /login`, `POST /cadastro` e recursos estáticos.
+   - **Organizador (`ROLE_ORGANIZADOR`):** `/organizador/**`.
+   - **Administrador (`ROLE_ADMIN`):** `/admin/**`.
+   - **Participante (`ROLE_PARTICIPANTE`):** `/participante/**`.
    - **Demais rotas:** exigem usuário autenticado (`anyRequest().authenticated()`).
 
 ---
