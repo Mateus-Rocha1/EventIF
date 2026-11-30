@@ -4,7 +4,12 @@ import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.RefreshToken;
 import com.eventif.model.Usuario;
 import com.eventif.repository.RefreshTokenRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -15,9 +20,41 @@ import java.util.UUID;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final TokenCookieService tokenCookieService;
+    private final TokenJWTService tokenJWTService;
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository) {
+    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository,
+                               TokenCookieService tokenCookieService,
+                               TokenJWTService tokenJWTService) {
         this.refreshTokenRepository = refreshTokenRepository;
+        this.tokenCookieService = tokenCookieService;
+        this.tokenJWTService = tokenJWTService;
+    }
+
+    @Transactional
+    public void tentarRenovarComRefreshToken(HttpServletRequest request, HttpServletResponse response) {
+        String refreshTokenString = tokenCookieService.lerRefreshTokenDoCookie(request);
+        if (refreshTokenString == null) {
+            return;
+        }
+        try {
+            RefreshToken novoRefreshToken = trocaORefreshToken(UUID.fromString(refreshTokenString));
+            Usuario usuario = novoRefreshToken.getUsuario();
+            String novoAccessToken = tokenJWTService.gerarToken(usuario, Duration.ofMinutes(15));
+
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    tokenCookieService.gerarCookieComToken(novoAccessToken, Duration.ofMinutes(15)).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    tokenCookieService.gerarCookieComRefreshToken(novoRefreshToken.getRefreshToken().toString(), Duration.ofHours(1)).toString());
+
+            if (usuario.isAtivo()) {
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
+        } catch (Exception e) {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Transactional

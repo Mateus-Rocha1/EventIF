@@ -2,6 +2,7 @@ package com.eventif.configuracao.security;
 
 import com.eventif.model.Usuario;
 import com.eventif.repository.UsuarioRepository;
+import com.eventif.service.RefreshTokenService;
 import com.eventif.service.TokenCookieService;
 import com.eventif.service.TokenJWTService;
 import jakarta.persistence.EntityNotFoundException;
@@ -22,11 +23,14 @@ public class SecurityFilter extends OncePerRequestFilter {
     private final TokenJWTService tokenJWTService;
     private final UsuarioRepository usuarioRepository;
     private final TokenCookieService tokenCookieService;
+    private final RefreshTokenService refreshTokenService;
 
-    public SecurityFilter(TokenJWTService tokenJWTService, UsuarioRepository usuarioRepository, TokenCookieService tokenCookieService) {
+    public SecurityFilter(TokenJWTService tokenJWTService, UsuarioRepository usuarioRepository,
+                          TokenCookieService tokenCookieService, RefreshTokenService refreshTokenService) {
         this.tokenJWTService = tokenJWTService;
         this.usuarioRepository = usuarioRepository;
         this.tokenCookieService = tokenCookieService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Override
@@ -45,6 +49,10 @@ public class SecurityFilter extends OncePerRequestFilter {
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
             }
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            refreshTokenService.tentarRenovarComRefreshToken(request, response);
         }
 
         filterChain.doFilter(request, response);

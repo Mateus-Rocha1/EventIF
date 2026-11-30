@@ -54,7 +54,7 @@ public class TokenCookieService {
         return ResponseCookie.from(NOME_COOKIE_REFRESH_TOKEN, tokenJWT)
                 .httpOnly(true)
                 .secure(secure)
-                .path("/auth")
+                .path("/")
                 .maxAge(duracao)
                 .sameSite("Lax")
                 .build();
@@ -76,7 +76,7 @@ public class TokenCookieService {
         return ResponseCookie.from(NOME_COOKIE_REFRESH_TOKEN, "")
                 .httpOnly(true)
                 .secure(secure)
-                .path("/auth")
+                .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
