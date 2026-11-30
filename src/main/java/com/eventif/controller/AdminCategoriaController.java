@@ -18,11 +18,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/categorias")
-public class CategoriaAdminController {
+public class AdminCategoriaController {
 
     private final CategoriaService categoriaService;
 
-    public CategoriaAdminController(CategoriaService categoriaService) {
+    public AdminCategoriaController(CategoriaService categoriaService) {
         this.categoriaService = categoriaService;
     }
 

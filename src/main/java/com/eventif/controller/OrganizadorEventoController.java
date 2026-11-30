@@ -19,11 +19,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/organizador/eventos")
-public class EventoOrganizadorController {
+public class OrganizadorEventoController {
 
     private final EventoService eventoService;
 
-    public EventoOrganizadorController(EventoService eventoService) {
+    public OrganizadorEventoController(EventoService eventoService) {
         this.eventoService = eventoService;
     }
 
@@ -36,7 +36,7 @@ public class EventoOrganizadorController {
     @GetMapping("/novo")
     public String novo(Model model) {
         model.addAttribute("form", new EventoFormDto(null, "", "", "", null, null, null));
-        carregarCategorias(model);
+        model.addAttribute("categorias", eventoService.listarCategorias());
         return "organizador/evento-form";
     }
 
@@ -45,7 +45,7 @@ public class EventoOrganizadorController {
                          Model model, RedirectAttributes mensagens) {
         try {
             model.addAttribute("form", eventoService.buscarMeuEvento(id, organizador.getId()));
-            carregarCategorias(model);
+            model.addAttribute("categorias", eventoService.listarCategorias());
             return "organizador/evento-form";
         } catch (EntityNotFoundException ex) {
             mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
@@ -58,7 +58,7 @@ public class EventoOrganizadorController {
                          @AuthenticationPrincipal Usuario organizador, Model model,
                          RedirectAttributes mensagens) {
         if (resultado.hasErrors()) {
-            carregarCategorias(model);
+            model.addAttribute("categorias", eventoService.listarCategorias());
             return "organizador/evento-form";
         }
         try {
@@ -68,7 +68,7 @@ public class EventoOrganizadorController {
             return "redirect:/organizador/eventos";
         } catch (RegraDeNegocioException | EntityNotFoundException ex) {
             resultado.reject("evento.invalido", ex.getMessage());
-            carregarCategorias(model);
+            model.addAttribute("categorias", eventoService.listarCategorias());
             return "organizador/evento-form";
         }
     }
@@ -107,9 +107,5 @@ public class EventoOrganizadorController {
             mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
         }
         return "redirect:/organizador/eventos";
-    }
-
-    private void carregarCategorias(Model model) {
-        model.addAttribute("categorias", eventoService.listarCategorias());
     }
 }

@@ -20,19 +20,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/organizador/eventos/{eventoId}/atividades")
-public class AtividadeOrganizadorController {
+@RequestMapping("/organizador/eventos")
+public class OrganizadorAtividadeController {
 
     private final AtividadeService atividadeService;
     private final EventoService eventoService;
 
-    public AtividadeOrganizadorController(AtividadeService atividadeService, EventoService eventoService) {
+    public OrganizadorAtividadeController(AtividadeService atividadeService, EventoService eventoService) {
         this.atividadeService = atividadeService;
         this.eventoService = eventoService;
     }
 
-    @GetMapping
-    public String listar(@PathVariable("eventoId") Long eventoId, @AuthenticationPrincipal Usuario organizador,
+    @GetMapping("/{eventoId}/atividades")
+    public String listar(@PathVariable Long eventoId, @AuthenticationPrincipal Usuario organizador,
                          Model model, RedirectAttributes mensagens) {
         try {
             model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
@@ -44,11 +44,12 @@ public class AtividadeOrganizadorController {
         }
     }
 
-    @GetMapping("/nova")
-    public String nova(@PathVariable("eventoId") Long eventoId, @AuthenticationPrincipal Usuario organizador,
+    @GetMapping("/{eventoId}/atividades/nova")
+    public String nova(@PathVariable Long eventoId, @AuthenticationPrincipal Usuario organizador,
                        Model model, RedirectAttributes mensagens) {
         try {
-            carregarFormulario(model, eventoId, organizador);
+            model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
+            model.addAttribute("tiposAtividade", TipoAtividade.values());
             model.addAttribute("form", new AtividadeFormDto(null, "", null, "", null, null, null, null));
             return "organizador/atividade-form";
         } catch (EntityNotFoundException ex) {
@@ -57,12 +58,13 @@ public class AtividadeOrganizadorController {
         }
     }
 
-    @GetMapping("/{atividadeId}/editar")
-    public String editar(@PathVariable("eventoId") Long eventoId, @PathVariable("atividadeId") Long atividadeId,
+    @GetMapping("/{eventoId}/atividades/{atividadeId}/editar")
+    public String editar(@PathVariable Long eventoId, @PathVariable Long atividadeId,
                          @AuthenticationPrincipal Usuario organizador, Model model,
                          RedirectAttributes mensagens) {
         try {
-            carregarFormulario(model, eventoId, organizador);
+            model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
+            model.addAttribute("tiposAtividade", TipoAtividade.values());
             model.addAttribute("form", atividadeService.buscarParaEdicao(eventoId, atividadeId, organizador.getId()));
             return "organizador/atividade-form";
         } catch (EntityNotFoundException ex) {
@@ -71,13 +73,14 @@ public class AtividadeOrganizadorController {
         }
     }
 
-    @PostMapping("/salvar")
-    public String salvar(@PathVariable("eventoId") Long eventoId,
+    @PostMapping("/{eventoId}/atividades/salvar")
+    public String salvar(@PathVariable Long eventoId,
                          @Valid @ModelAttribute("form") AtividadeFormDto formulario, BindingResult resultado,
                          @AuthenticationPrincipal Usuario organizador, Model model,
                          RedirectAttributes mensagens) {
         if (resultado.hasErrors()) {
-            carregarFormulario(model, eventoId, organizador);
+            model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
+            model.addAttribute("tiposAtividade", TipoAtividade.values());
             return "organizador/atividade-form";
         }
         try {
@@ -88,13 +91,14 @@ public class AtividadeOrganizadorController {
             return "redirect:/organizador/eventos/" + eventoId + "/atividades";
         } catch (RegraDeNegocioException | EntityNotFoundException ex) {
             resultado.reject("atividade.invalida", ex.getMessage());
-            carregarFormulario(model, eventoId, organizador);
+            model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
+            model.addAttribute("tiposAtividade", TipoAtividade.values());
             return "organizador/atividade-form";
         }
     }
 
-    @PostMapping("/{atividadeId}/excluir")
-    public String excluir(@PathVariable("eventoId") Long eventoId, @PathVariable("atividadeId") Long atividadeId,
+    @PostMapping("/{eventoId}/atividades/{atividadeId}/excluir")
+    public String excluir(@PathVariable Long eventoId, @PathVariable Long atividadeId,
                           @AuthenticationPrincipal Usuario organizador, RedirectAttributes mensagens) {
         try {
             atividadeService.excluir(eventoId, atividadeId, organizador.getId());
@@ -103,14 +107,5 @@ public class AtividadeOrganizadorController {
             mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
         }
         return "redirect:/organizador/eventos/" + eventoId + "/atividades";
-    }
-
-    private void carregarEvento(Model model, Long eventoId, Usuario organizador) {
-        model.addAttribute("evento", eventoService.buscarMeuEvento(eventoId, organizador.getId()));
-    }
-
-    private void carregarFormulario(Model model, Long eventoId, Usuario organizador) {
-        carregarEvento(model, eventoId, organizador);
-        model.addAttribute("tiposAtividade", TipoAtividade.values());
     }
 }

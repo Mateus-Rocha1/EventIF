@@ -17,17 +17,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 @Controller
-@RequestMapping("/organizador/eventos/{eventoId}/atividades/{atividadeId}/inscritos")
-public class InscricaoOrganizadorController {
+@RequestMapping("/organizador/eventos")
+public class OrganizadorInscricaoController {
 
     private final InscricaoService inscricaoService;
 
-    public InscricaoOrganizadorController(InscricaoService inscricaoService) {
+    public OrganizadorInscricaoController(InscricaoService inscricaoService) {
         this.inscricaoService = inscricaoService;
     }
 
-    @GetMapping
-    public String listar(@PathVariable("eventoId") Long eventoId, @PathVariable("atividadeId") Long atividadeId,
+    @GetMapping("/{eventoId}/atividades/{atividadeId}/inscritos")
+    public String listar(@PathVariable Long eventoId, @PathVariable Long atividadeId,
                          @AuthenticationPrincipal Usuario organizador, Model model,
                          RedirectAttributes mensagens) {
         try {
@@ -43,9 +43,9 @@ public class InscricaoOrganizadorController {
         }
     }
 
-    @PostMapping("/presencas")
-    public String atualizarPresencas(@PathVariable("eventoId") Long eventoId,
-                                     @PathVariable("atividadeId") Long atividadeId,
+    @PostMapping("/{eventoId}/atividades/{atividadeId}/inscritos/presencas")
+    public String atualizarPresencas(@PathVariable Long eventoId,
+                                     @PathVariable Long atividadeId,
                                      @RequestParam(name = "inscricaoIdsPresentes", required = false)
                                      List<Long> inscricaoIdsPresentes,
                                      @AuthenticationPrincipal Usuario organizador,

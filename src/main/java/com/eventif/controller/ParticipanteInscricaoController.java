@@ -15,11 +15,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/participante")
-public class InscricaoParticipanteController {
+public class ParticipanteInscricaoController {
 
     private final InscricaoService inscricaoService;
 
-    public InscricaoParticipanteController(InscricaoService inscricaoService) {
+    public ParticipanteInscricaoController(InscricaoService inscricaoService) {
         this.inscricaoService = inscricaoService;
     }
 

@@ -13,11 +13,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/usuarios")
-public class UsuarioAdminController {
+public class AdminUsuarioController {
 
     private final UsuarioService usuarioService;
 
-    public UsuarioAdminController(UsuarioService usuarioService) {
+    public AdminUsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
     }
 
