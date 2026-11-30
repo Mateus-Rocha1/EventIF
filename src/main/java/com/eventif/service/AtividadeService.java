@@ -27,24 +27,34 @@ public class AtividadeService {
     public List<AtividadeOrganizadorDto> listarDoEvento(Long eventoId, Long organizadorId) {
         eventoService.buscarEventoProprio(eventoId, organizadorId);
         return atividadeRepository.findByEvento_IdOrderByInicioAsc(eventoId).stream()
-                .map(this::paraDto)
+                .map(AtividadeOrganizadorDto::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public AtividadeFormDto buscarParaEdicao(Long eventoId, Long atividadeId, Long organizadorId) {
         eventoService.buscarEventoProprio(eventoId, organizadorId);
-        return paraFormulario(buscarAtividade(eventoId, atividadeId));
+        Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
+                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+        return AtividadeFormDto.toDto(atividade);
     }
 
     @Transactional
     public void salvar(AtividadeFormDto dto, Long eventoId, Long organizadorId) {
         Evento evento = eventoService.buscarEventoProprio(eventoId, organizadorId);
-        validarPeriodo(dto, evento);
+
+        if (!dto.fim().isAfter(dto.inicio())) {
+            throw new RegraDeNegocioException("Fim da atividade deve ser posterior ao início.");
+        }
+        if (dto.inicio().toLocalDate().isBefore(evento.getDataInicio())
+                || dto.fim().toLocalDate().isAfter(evento.getDataFim())) {
+            throw new RegraDeNegocioException("Atividade deve ocorrer dentro do período do evento.");
+        }
 
         Atividade atividade = dto.id() == null
                 ? new Atividade()
-                : buscarAtividade(eventoId, dto.id());
+                : atividadeRepository.findByIdAndEvento_Id(dto.id(), eventoId)
+                        .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
         atividade.setEvento(evento);
         atividade.setTitulo(dto.titulo().trim());
         atividade.setTipo(dto.tipo());
@@ -59,35 +69,8 @@ public class AtividadeService {
     @Transactional
     public void excluir(Long eventoId, Long atividadeId, Long organizadorId) {
         eventoService.buscarEventoProprio(eventoId, organizadorId);
-        atividadeRepository.delete(buscarAtividade(eventoId, atividadeId));
-    }
-
-    private void validarPeriodo(AtividadeFormDto dto, Evento evento) {
-        if (!dto.fim().isAfter(dto.inicio())) {
-            throw new RegraDeNegocioException("Fim da atividade deve ser posterior ao início.");
-        }
-        if (dto.inicio().toLocalDate().isBefore(evento.getDataInicio())
-                || dto.fim().toLocalDate().isAfter(evento.getDataFim())) {
-            throw new RegraDeNegocioException("Atividade deve ocorrer dentro do período do evento.");
-        }
-    }
-
-    private Atividade buscarAtividade(Long eventoId, Long atividadeId) {
-        return atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
+        Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
                 .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
-    }
-
-    private AtividadeOrganizadorDto paraDto(Atividade atividade) {
-        return new AtividadeOrganizadorDto(
-                atividade.getId(), atividade.getTitulo(), atividade.getTipo(), atividade.getMinistrante(),
-                atividade.getInicio(), atividade.getFim(), atividade.getCargaHoraria(), atividade.getVagas()
-        );
-    }
-
-    private AtividadeFormDto paraFormulario(Atividade atividade) {
-        return new AtividadeFormDto(
-                atividade.getId(), atividade.getTitulo(), atividade.getTipo(), atividade.getMinistrante(),
-                atividade.getInicio(), atividade.getFim(), atividade.getCargaHoraria(), atividade.getVagas()
-        );
+        atividadeRepository.delete(atividade);
     }
 }

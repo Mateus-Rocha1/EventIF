@@ -26,39 +26,34 @@ public class CategoriaService {
     @Transactional(readOnly = true)
     public List<CategoriaDto> listar() {
         return categoriaRepository.findAll(Sort.by("nome")).stream()
-                .map(this::paraDto)
+                .map(CategoriaDto::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public CategoriaDto buscar(Long id) {
-        return paraDto(buscarEntidade(id));
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+        return CategoriaDto.toDto(categoria);
     }
 
     @Transactional
     public CategoriaDto salvar(CategoriaDto dto) {
         Categoria categoria = dto.id() == null
                 ? new Categoria()
-                : buscarEntidade(dto.id());
+                : categoriaRepository.findById(dto.id())
+                        .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
         categoria.setNome(dto.nome().trim());
-        return paraDto(categoriaRepository.save(categoria));
+        return CategoriaDto.toDto(categoriaRepository.save(categoria));
     }
 
     @Transactional
     public void excluir(Long id) {
-        Categoria categoria = buscarEntidade(id);
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
         if (eventoRepository.existsByCategoria_Id(id)) {
             throw new RegraDeNegocioException("Categoria vinculada a eventos não pode ser removida.");
         }
         categoriaRepository.delete(categoria);
-    }
-
-    private Categoria buscarEntidade(Long id) {
-        return categoriaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
-    }
-
-    private CategoriaDto paraDto(Categoria categoria) {
-        return new CategoriaDto(categoria.getId(), categoria.getNome());
     }
 }

@@ -1,8 +1,8 @@
 package com.eventif.service;
 
-import com.eventif.dto.EventoPublicoDto;
 import com.eventif.dto.EventoFormDto;
 import com.eventif.dto.EventoOrganizadorDto;
+import com.eventif.dto.EventoPublicoDto;
 import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
 import com.eventif.model.Categoria;
@@ -21,8 +21,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -50,7 +50,7 @@ public class EventoService {
         Page<Evento> eventos = categoriaId == null
                 ? eventoRepository.findByStatus(StatusEvento.PUBLICADO, paginacao)
                 : eventoRepository.findByStatusAndCategoria_Id(StatusEvento.PUBLICADO, categoriaId, paginacao);
-        return eventos.map(this::paraResumoPublico);
+        return eventos.map(EventoPublicoDto::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -65,30 +65,30 @@ public class EventoService {
                     inscricoesPorAtividade.put(contagem.getAtividadeId(), contagem.getQuantidade()));
         }
         List<EventoPublicoDto.AtividadePublicaDto> atividades = atividadesEvento.stream()
-                .map(atividade -> paraAtividadePublica(atividade,
-                        inscricoesPorAtividade.getOrDefault(atividade.getId(), 0L)))
+                .map(atividade -> EventoPublicoDto.AtividadePublicaDto.toDto(
+                        atividade, inscricoesPorAtividade.getOrDefault(atividade.getId(), 0L)))
                 .toList();
-        return paraResumoPublico(evento, atividades);
+        return EventoPublicoDto.toDto(evento, atividades);
     }
 
     @Transactional(readOnly = true)
     public List<EventoPublicoDto.CategoriaOpcaoDto> listarCategorias() {
         return categoriaRepository.findAll(Sort.by("nome")).stream()
-                .map(categoria -> new EventoPublicoDto.CategoriaOpcaoDto(categoria.getId(), categoria.getNome()))
+                .map(EventoPublicoDto.CategoriaOpcaoDto::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<EventoOrganizadorDto> listarMeusEventos(Long organizadorId) {
         return eventoRepository.findByOrganizador_IdOrderByDataInicioAsc(organizadorId).stream()
-                .map(this::paraResumoOrganizador)
+                .map(EventoOrganizadorDto::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public EventoFormDto buscarMeuEvento(Long id, Long organizadorId) {
         Evento evento = buscarEventoProprio(id, organizadorId);
-        return paraFormulario(evento);
+        return EventoFormDto.toDto(evento);
     }
 
     @Transactional
@@ -151,7 +151,8 @@ public class EventoService {
         return evento.getTitulo();
     }
 
-    Evento buscarEventoProprio(Long id, Long organizadorId) {
+    @Transactional(readOnly = true)
+    public Evento buscarEventoProprio(Long id, Long organizadorId) {
         return eventoRepository.findByIdAndOrganizador_Id(id, organizadorId)
                 .orElseGet(() -> {
                     if (eventoRepository.existsById(id)) {
@@ -159,39 +160,5 @@ public class EventoService {
                     }
                     throw new EntityNotFoundException("Evento não encontrado");
                 });
-    }
-
-    private EventoOrganizadorDto paraResumoOrganizador(Evento evento) {
-        return new EventoOrganizadorDto(
-                evento.getId(), evento.getTitulo(), evento.getLocal(), evento.getDataInicio(),
-                evento.getDataFim(), evento.getCategoria().getNome(), evento.getStatus()
-        );
-    }
-
-    private EventoFormDto paraFormulario(Evento evento) {
-        return new EventoFormDto(
-                evento.getId(), evento.getTitulo(), evento.getDescricao(), evento.getLocal(),
-                evento.getDataInicio(), evento.getDataFim(), evento.getCategoria().getId()
-        );
-    }
-
-    private EventoPublicoDto paraResumoPublico(Evento evento) {
-        return paraResumoPublico(evento, List.of());
-    }
-
-    private EventoPublicoDto paraResumoPublico(Evento evento, List<EventoPublicoDto.AtividadePublicaDto> atividades) {
-        return new EventoPublicoDto(
-                evento.getId(), evento.getTitulo(), evento.getDescricao(), evento.getLocal(),
-                evento.getDataInicio(), evento.getDataFim(), evento.getCategoria().getId(),
-                evento.getCategoria().getNome(), atividades
-        );
-    }
-
-    private EventoPublicoDto.AtividadePublicaDto paraAtividadePublica(Atividade atividade, long inscricoes) {
-        return new EventoPublicoDto.AtividadePublicaDto(
-                atividade.getId(), atividade.getTitulo(), atividade.getTipo().name(), atividade.getMinistrante(),
-                atividade.getInicio(), atividade.getFim(), atividade.getCargaHoraria(),
-                Math.max(0L, atividade.getVagas() - inscricoes)
-        );
     }
 }

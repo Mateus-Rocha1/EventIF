@@ -40,10 +40,11 @@ public class InscricaoService {
     @Transactional(readOnly = true)
     public AtividadeInscritosDto listarInscritos(Long eventoId, Long atividadeId, Long organizadorId) {
         Evento evento = eventoService.buscarEventoProprio(eventoId, organizadorId);
-        Atividade atividade = buscarAtividade(eventoId, atividadeId);
+        Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
+                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
         List<AtividadeInscritosDto.InscritoDto> inscritos = inscricaoRepository
                 .findByAtividade_IdOrderByUsuario_NomeAsc(atividadeId).stream()
-                .map(this::paraDto)
+                .map(AtividadeInscritosDto.InscritoDto::toDto)
                 .toList();
         return new AtividadeInscritosDto(evento.getTitulo(), atividade.getTitulo(), inscritos);
     }
@@ -52,7 +53,8 @@ public class InscricaoService {
     public void atualizarPresencas(Long eventoId, Long atividadeId, Long organizadorId,
                                    List<Long> inscricaoIdsPresentes) {
         eventoService.buscarEventoProprio(eventoId, organizadorId);
-        buscarAtividade(eventoId, atividadeId);
+        atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
+                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
         Set<Long> presentes = inscricaoIdsPresentes == null
                 ? Set.of()
                 : new HashSet<>(inscricaoIdsPresentes);
@@ -64,7 +66,7 @@ public class InscricaoService {
     public List<MinhaInscricaoDto> listarMinhasInscricoes(Long participanteId) {
         LocalDateTime agora = LocalDateTime.now();
         return inscricaoRepository.findByUsuario_IdOrderByAtividade_InicioAsc(participanteId).stream()
-                .map(inscricao -> paraMinhaInscricao(inscricao, agora))
+                .map(inscricao -> MinhaInscricaoDto.toDto(inscricao, agora))
                 .toList();
     }
 
@@ -80,8 +82,7 @@ public class InscricaoService {
             throw new RegraDeNegocioException("Certificado exige presença em pelo menos uma atividade.");
         }
         List<CertificadoDto.AtividadeCertificadaDto> atividades = inscricoesPresentes.stream()
-                .map(inscricao -> new CertificadoDto.AtividadeCertificadaDto(
-                        inscricao.getAtividade().getTitulo(), inscricao.getAtividade().getCargaHoraria()))
+                .map(CertificadoDto.AtividadeCertificadaDto::toDto)
                 .toList();
         long cargaHorariaTotal = atividades.stream().mapToLong(CertificadoDto.AtividadeCertificadaDto::cargaHoraria)
                 .sum();
@@ -123,26 +124,5 @@ public class InscricaoService {
         inscricao.setDataHora(LocalDateTime.now());
         inscricao.setPresente(false);
         inscricaoRepository.save(inscricao);
-    }
-
-    private Atividade buscarAtividade(Long eventoId, Long atividadeId) {
-        return atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
-                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
-    }
-
-    private AtividadeInscritosDto.InscritoDto paraDto(Inscricao inscricao) {
-        return new AtividadeInscritosDto.InscritoDto(
-                inscricao.getId(), inscricao.getUsuario().getNome(), inscricao.isPresente()
-        );
-    }
-
-    private MinhaInscricaoDto paraMinhaInscricao(Inscricao inscricao, LocalDateTime agora) {
-        Atividade atividade = inscricao.getAtividade();
-        Evento evento = atividade.getEvento();
-        return new MinhaInscricaoDto(
-                inscricao.getId(), evento.getId(), evento.getTitulo(), atividade.getTitulo(),
-                atividade.getInicio(), inscricao.isPresente(), agora.isBefore(atividade.getInicio()),
-                inscricao.isPresente() && evento.getStatus() == StatusEvento.ENCERRADO
-        );
     }
 }
