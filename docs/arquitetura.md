@@ -139,7 +139,7 @@ Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; n
 2. **Filtro de Requisições e Renovação Transparente (`SecurityFilter`):**
    - Intercepta cada requisição, lê o cookie `jwt_token_eventif`, valida a assinatura HMAC256 do JWT, carrega a entidade `Usuario` ativa do banco e popula o `SecurityContextHolder`.
    - Se o Access Token tiver expirado mas o cookie `jwt_refresh_token_eventif` for válido, rotaciona o `RefreshToken` no banco automaticamente e emite novos cookies na resposta.
-3. **Logout (`POST /auth/sair`):**
+3. **Logout (`POST /logout`):**
    - Remove o `RefreshToken` do banco e limpa os dois cookies (`Max-Age=0`).
 4. **Regras de Acesso por Rota (`SecurityConfiguration`):**
    - **Públicas (`permitAll`):** `GET /`, `GET /eventos/**`, `GET /login`, `GET /cadastro`, `POST /login`, `POST /cadastro` e recursos estáticos.

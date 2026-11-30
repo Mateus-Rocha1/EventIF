@@ -51,7 +51,7 @@ O sistema trabalha com três cookies no navegador:
 ```mermaid
 sequenceDiagram
     actor U as Usuário (Navegador)
-    participant C as PaginaPublicaController
+    participant C as AuthController
     participant AS as AutenticacaoService
     participant AM as AuthenticationManager + UsuarioService
     participant JWT as TokenJWTService
@@ -125,9 +125,9 @@ sequenceDiagram
 
 ---
 
-### 4.3. Fluxo de Logout (`POST /auth/sair`)
+### 4.3. Fluxo de Logout (`POST /logout`)
 
-1. Ao clicar em *"Sair"* no cabeçalho (`templates/fragments/layout.html`), o formulário envia `POST /auth/sair`.
+1. Ao clicar em *"Sair"* no cabeçalho (`templates/fragments/layout.html`), o formulário envia `POST /logout`.
 2. O `UsuarioService.realizarLogout(request)` lê o cookie `jwt_refresh_token_eventif` e remove o registro correspondente da tabela `refresh_token` no PostgreSQL.
 3. Retorna dois cookies com valor vazio (`""`) e `Max-Age=0`, instruindo o navegador a apagar imediatamente `jwt_token_eventif` e `jwt_refresh_token_eventif`.
 
@@ -167,7 +167,7 @@ Definida em `SecurityConfiguration`:
 - **Administrador (`hasRole("ADMIN")`):**
   - `/admin/**` (gestão de categorias e concessão/remoção do perfil de organizador)
 - **Demais rotas (`anyRequest().authenticated()`):**
-  - Exigem usuário autenticado (como `POST /auth/sair`).
+  - Exigem usuário autenticado (como `POST /logout`).
 
 > **Tratamento de Não Autenticados (`exceptionHandling`):**
 > - Requisições sem autenticação a rotas protegidas são redirecionadas automaticamente para `/login` (`LoginUrlAuthenticationEntryPoint`).

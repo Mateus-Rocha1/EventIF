@@ -22,7 +22,7 @@
         <a sec:authorize="isAnonymous()" th:href="@{/login}">Entrar</a>
         <a sec:authorize="isAnonymous()" class="nav-signup" th:href="@{/cadastro}">Criar conta</a>
         <span sec:authorize="isAuthenticated()" class="nav-user" sec:authentication="name">usuario@ifce.edu.br</span>
-        <form sec:authorize="isAuthenticated()" th:action="@{/auth/sair}" method="post">
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
             <button class="nav-logout" type="submit">Sair</button>
         </form>
     </nav>
