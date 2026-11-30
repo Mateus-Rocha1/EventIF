@@ -28,7 +28,7 @@
     </nav>
 </header>
 
-<div class="messages" th:fragment="mensagens" th:if="${mensagemSucesso or mensagemErro}" aria-live="polite">
+<div class="messages" th:fragment="mensagens" th:if="${mensagemSucesso != null or mensagemErro != null}" aria-live="polite">
     <p class="message message-success" th:if="${mensagemSucesso}" th:text="${mensagemSucesso}"></p>
     <p class="message message-error" th:if="${mensagemErro}" th:text="${mensagemErro}"></p>
 </div>
