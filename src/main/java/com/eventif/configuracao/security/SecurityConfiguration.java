@@ -28,13 +28,16 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
-                .csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository()))
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(new CookieCsrfTokenRepository())
+                        .sessionAuthenticationStrategy((authentication, request, response) -> {}))
                 .logout(logout -> logout.disable()) //desabilita o logout padrão do spring security, assim ao chamar /logout a rota chamada será a da aplicação
                 .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
                 .authorizeHttpRequests(req -> req
-                        .requestMatchers(HttpMethod.GET, "/", "/eventos/**", "/login", "/cadastro", "/error", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/eventos/**", "/login", "/cadastro", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login", "/cadastro").permitAll()
                         .requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
