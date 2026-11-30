@@ -1,6 +1,5 @@
 package com.eventif.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -16,7 +15,6 @@ public class Perfil {
     @Column(nullable = false, unique = true)
     private String nome;
 
-    @JsonIgnore
     @ManyToMany(mappedBy = "perfis")
     private List<Usuario> usuarios;
 
