@@ -6,6 +6,7 @@ Este arquivo define as regras de comportamento, convenções de código, fluxo d
 
 ## 1. Regras Gerais de Comportamento e Git
 
+- **Fonte da Verdade (`docs/especificação.pdf`):** Todo o desenvolvimento, requisitos funcionais/não-funcionais e regras de negócio do sistema devem ser baseados no arquivo `docs/especificação.pdf`. Consulte-o sempre como referência oficial.
 - **NUNCA faça `git push` ou altere o histórico do Git sem autorização explícita do usuário.**
 - **Idioma do Domínio:** Todo o código de domínio (entidades, atributos, métodos de serviço, DTOs, tabelas, colunas e mensagens de erro) deve estar em **Português** (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`). Apenas termos técnicos universais permanecem em inglês (`RefreshToken`, `login`, `logout`, `refresh`, `TokenJWT`, `Cookie`, `Dto`, `Controller`, `Service`, `Repository`).
 - **Sem Lombok:** Não utilize Lombok (`@Getter`, `@Setter`, `@Data`, etc.). Escreva construtores, getters e setters explicitamente nas entidades e classes Java. Use `record` para DTOs.
