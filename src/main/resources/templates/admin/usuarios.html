@@ -43,7 +43,7 @@
                         <button class="button button-dark button-small" type="submit" name="conceder" value="true"
                                 th:unless="${#lists.contains(usuario.perfis, 'ROLE_ORGANIZADOR')}">Conceder</button>
                         <button class="button-link-danger" type="submit" name="conceder" value="false"
-                                th:if="${#lists.contains(usuario.perfis, 'ROLE_ORGANIZADOR')}">Remover perfil</button>
+                                th:if="${#lists.contains(usuario.perfis, 'ROLE_ORGANIZADOR')}">Revogar organizador</button>
                     </form>
                 </td>
             </tr>

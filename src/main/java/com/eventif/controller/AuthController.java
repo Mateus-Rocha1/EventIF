@@ -40,14 +40,13 @@ public class AuthController {
 
     @PostMapping("/login")
     public String login(@Valid @ModelAttribute("loginForm") LoginRequestDto formulario,
-                        BindingResult resultado, HttpServletResponse resposta, RedirectAttributes mensagens) {
+                        BindingResult resultado, HttpServletResponse resposta) {
         if (resultado.hasErrors()) {
             return "auth/login";
         }
         try {
             List<ResponseCookie> cookies = autenticacaoService.autenticar(formulario.email(), formulario.senha());
             cookies.forEach(cookie -> resposta.addHeader(HttpHeaders.SET_COOKIE, cookie.toString()));
-            mensagens.addFlashAttribute("mensagemSucesso", "Sessão iniciada.");
             return "redirect:/";
         } catch (AuthenticationException ex) {
             resultado.reject("login.invalido", "Email ou senha inválidos.");
@@ -78,10 +77,9 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public String logout(HttpServletRequest requisicao, HttpServletResponse resposta, RedirectAttributes mensagens) {
+    public String logout(HttpServletRequest requisicao, HttpServletResponse resposta) {
         usuarioService.realizarLogout(requisicao)
                 .forEach(cookie -> resposta.addHeader(HttpHeaders.SET_COOKIE, cookie.toString()));
-        mensagens.addFlashAttribute("mensagemSucesso", "Sessão encerrada.");
         return "redirect:/";
     }
 }
