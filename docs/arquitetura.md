@@ -21,7 +21,7 @@ O sistema atende a quatro perfis de acesso:
 | **Renderização Web (SSR)** | Thymeleaf + `thymeleaf-extras-springsecurity6` |
 | **Persistência & ORM** | Spring Data JPA / Hibernate 6 |
 | **Versionamento de Banco** | Flyway (`V1` a `V8`) |
-| **Banco de Dados** | PostgreSQL 16 (Produção/Dev) / H2 (apenas escopo `test`) |
+| **Banco de Dados** | PostgreSQL 16 |
 | **Segurança** | Spring Security 6 + JWT (`java-jwt`) em Cookies `HttpOnly` + Refresh Token + CSRF em Cookie |
 | **Infraestrutura** | Docker & Docker Compose |
 

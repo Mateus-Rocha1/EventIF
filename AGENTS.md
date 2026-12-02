@@ -23,5 +23,5 @@ Este arquivo define as regras de comportamento, convenções de código, fluxo d
 - **Flyway** (`flyway-core` + `flyway-database-postgresql`):
   - `src/main/resources/db/migration/`: migrations estruturais e carga de perfis (`dev` e `prod`).
   - `src/main/resources/db/dev/` (`R__*`): seeds repetíveis exclusivos de desenvolvimento (`SPRING_PROFILES_ACTIVE=dev`).
-- **Banco de Dados:** PostgreSQL 16 (via Docker Compose em `dev`/`prod`) e H2 permitido **apenas** em escopo `test` (`<scope>test</scope>`).
+- **Banco de Dados:** PostgreSQL 16 (via Docker Compose em `dev`/`prod`).
 - **Segurança:** Spring Security 6 (`SecurityFilterChain`, `UserDetailsService`, `BCryptPasswordEncoder`) + JWT (`com.auth0:java-jwt`) em Cookies `HttpOnly` (`jwt_token_eventif` e `jwt_refresh_token_eventif`) + Refresh Token persistido.

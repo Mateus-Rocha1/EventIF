@@ -105,7 +105,7 @@ eventif/
 │   │       ├── application.properties     # Configurações comuns do Spring Boot e JPA
 │   │       ├── application-dev.properties # Configurações exclusivas de desenvolvimento
 │   │       └── application-prod.properties# Configurações exclusivas de produção
-│   └── test/                          # Testes automatizados (com H2 em escopo de teste)
+│   └── test/                          # Testes automatizados (JUnit e Mockito)
 ├── .dockerignore
 ├── .env.example
 ├── Dockerfile
