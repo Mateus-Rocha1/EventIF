@@ -72,7 +72,10 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .site-nav .nav-panel-link { color: var(--green); }
 .site-nav .nav-signup { padding: 0.65rem 1rem; color: var(--white); background: var(--green); border-radius: 4px; }
 .site-nav form { margin: 0; }
-.nav-logout { padding: 0; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 650; cursor: pointer; }
+.nav-logout { padding: 0; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
+.nav-logout.is-loading { opacity: 0.65; pointer-events: none; cursor: wait; }
+.nav-logout.is-loading::before { content: ""; width: 0.8em; height: 0.8em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: eventif-spin 0.6s linear infinite; }
+@keyframes eventif-spin { to { transform: rotate(360deg); } }
 .nav-user { color: var(--muted); font-size: 0.9rem; }
 
 .messages:empty { display: none; }
