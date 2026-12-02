@@ -2,12 +2,6 @@
 
 O **EventIF** é um sistema web desenvolvido para divulgar eventos acadêmicos (semanas de curso, congressos, jornadas), receber inscrições em atividades, controlar presença e emitir certificados.
 
-O sistema atende a três públicos autenticados e visitantes:
-- **Visitante (sem login):** visualiza eventos publicados e cria conta de participante.
-- **Participante (`ROLE_PARTICIPANTE`):** inscreve-se em atividades, cancela inscrição e visualiza/emite certificados.
-- **Organizador (`ROLE_ORGANIZADOR`):** cria e gerencia seus próprios eventos e atividades e registra a presença dos participantes.
-- **Administrador (`ROLE_ADMIN`):** gerencia categorias de eventos e define quem é organizador.
-
 > 📄 Para detalhes técnicos sobre o modelo de dados, camadas e segurança, consulte a [Documentação de Arquitetura](docs/arquitetura.md) e a [Documentação de Segurança](docs/segurança.md).
 
 ---
