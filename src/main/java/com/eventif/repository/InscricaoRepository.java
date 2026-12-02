@@ -17,12 +17,15 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
         Long getQuantidade();
     }
 
+    // Carrega o usuário na mesma query, evitando uma consulta extra para cada inscrição (problema N+1).
     @EntityGraph(attributePaths = "usuario")
     List<Inscricao> findByAtividade_IdOrderByUsuario_NomeAsc(Long atividadeId);
 
+    // Carrega a atividade e o evento na mesma query, evitando uma consulta extra para cada inscrição (problema N+1).
     @EntityGraph(attributePaths = {"atividade", "atividade.evento"})
     List<Inscricao> findByUsuario_IdOrderByAtividade_InicioAsc(Long usuarioId);
 
+    // Carrega a atividade na mesma query, evitando uma consulta extra para cada inscrição (problema N+1).
     @EntityGraph(attributePaths = "atividade")
     List<Inscricao> findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
             Long usuarioId, Long eventoId);
@@ -35,8 +38,11 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     long countByAtividade_Id(Long atividadeId);
 
-    @Query("select inscricao.atividade.id as atividadeId, count(inscricao.id) as quantidade "
-            + "from Inscricao inscricao where inscricao.atividade.id in :atividadeIds "
-            + "group by inscricao.atividade.id")
+    @Query("""
+            select inscricao.atividade.id as atividadeId, count(inscricao.id) as quantidade
+            from Inscricao inscricao
+            where inscricao.atividade.id in :atividadeIds
+            group by inscricao.atividade.id
+            """)
     List<ContagemPorAtividade> contarPorAtividadeIds(@Param("atividadeIds") Collection<Long> atividadeIds);
 }

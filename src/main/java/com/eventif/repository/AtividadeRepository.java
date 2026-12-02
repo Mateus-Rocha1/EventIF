@@ -15,6 +15,9 @@ public interface AtividadeRepository extends JpaRepository<Atividade, Long> {
 
     Optional<Atividade> findByIdAndEvento_Id(Long id, Long eventoId);
 
+    // Trava a linha da atividade no banco (SELECT ... FOR UPDATE) até o fim da transação.
+    // Assim, duas pessoas se inscrevendo ao mesmo tempo na última vaga não passam juntas:
+    // a segunda espera a primeira terminar e já enxerga as vagas atualizadas.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select atividade from Atividade atividade where atividade.id = :atividadeId")
     Optional<Atividade> buscarParaInscricao(@Param("atividadeId") Long atividadeId);
