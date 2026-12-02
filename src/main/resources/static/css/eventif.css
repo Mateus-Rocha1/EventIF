@@ -75,6 +75,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .nav-logout { padding: 0; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: 0.94rem; font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
 .nav-logout.is-loading { opacity: 0.65; pointer-events: none; cursor: wait; }
 .nav-logout.is-loading::before { content: ""; width: 0.8em; height: 0.8em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: eventif-spin 0.6s linear infinite; }
+body.is-logging-out { opacity: 0.55; cursor: wait; pointer-events: none; transition: opacity 0.18s ease; }
+body.is-logging-out::after { content: ""; position: fixed; top: 50%; left: 50%; width: 2.2rem; height: 2.2rem; margin: -1.1rem 0 0 -1.1rem; border: 3px solid var(--ink); border-right-color: transparent; border-radius: 50%; animation: eventif-spin 0.6s linear infinite; z-index: 9999; }
 @keyframes eventif-spin { to { transform: rotate(360deg); } }
 .nav-user { color: var(--muted); font-size: 0.9rem; }
 
