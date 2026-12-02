@@ -103,13 +103,11 @@ public class InscricaoService {
         if (!LocalDateTime.now().isBefore(inscricao.getAtividade().getInicio())) {
             throw new RegraDeNegocioException("A inscrição só pode ser cancelada antes do início da atividade.");
         }
-        // trava a atividade para que cancelamentos simultâneos não promovam mais gente do que as vagas liberadas
         Atividade atividade = atividadeRepository.buscarParaInscricao(inscricao.getAtividade().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
         inscricaoRepository.delete(inscricao);
         inscricaoRepository.flush();
 
-        // EX01: ao liberar vaga, inscreve automaticamente o primeiro da fila que não tenha conflito de horário
         long vagasLivres = atividade.getVagas() - inscricaoRepository.countByAtividade_Id(atividade.getId());
         for (ListaEspera entrada : listaEsperaRepository.findByAtividade_IdOrderByDataHoraAscIdAsc(atividade.getId())) {
             if (vagasLivres <= 0) {

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 
-// EX03: gera o certificado em PDF a partir do mesmo CertificadoDto usado na página HTML.
 @Service
 public class CertificadoPdfService {
 

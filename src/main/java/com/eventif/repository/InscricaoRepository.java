@@ -39,7 +39,6 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     long countByAtividade_Id(Long atividadeId);
 
-    // EX02: existe inscrição do usuário em atividade que se sobrepõe ao intervalo [inicio, fim)?
     boolean existsByUsuario_IdAndAtividade_InicioLessThanAndAtividade_FimGreaterThan(
             Long usuarioId, LocalDateTime fim, LocalDateTime inicio);
 
