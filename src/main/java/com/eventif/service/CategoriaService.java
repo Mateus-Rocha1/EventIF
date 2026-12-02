@@ -32,8 +32,7 @@ public class CategoriaService {
 
     @Transactional(readOnly = true)
     public CategoriaDto buscar(Long id) {
-        Categoria categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
         return CategoriaDto.toDto(categoria);
     }
 
@@ -41,16 +40,16 @@ public class CategoriaService {
     public CategoriaDto salvar(CategoriaDto dto) {
         Categoria categoria = dto.id() == null
                 ? new Categoria()
-                : categoriaRepository.findById(dto.id())
-                        .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+                : categoriaRepository.findById(dto.id()).orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+
         categoria.setNome(dto.nome().trim());
         return CategoriaDto.toDto(categoriaRepository.save(categoria));
     }
 
     @Transactional
     public void excluir(Long id) {
-        Categoria categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+
         if (eventoRepository.existsByCategoria_Id(id)) {
             throw new RegraDeNegocioException("Categoria vinculada a eventos não pode ser removida.");
         }

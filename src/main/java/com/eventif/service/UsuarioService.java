@@ -33,9 +33,7 @@ public class UsuarioService implements UserDetailsService {
     private final TokenCookieService tokenCookieService;
     private final RefreshTokenService refreshTokenService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PerfilRepository perfilRepository,
-                          PasswordEncoder encoder, TokenCookieService tokenCookieService,
-                          RefreshTokenService refreshTokenService) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PerfilRepository perfilRepository, PasswordEncoder encoder, TokenCookieService tokenCookieService, RefreshTokenService refreshTokenService) {
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.encoder = encoder;
@@ -45,8 +43,7 @@ public class UsuarioService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+        return usuarioRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
     }
 
     @Transactional(readOnly = true)
@@ -58,10 +55,9 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional
     public void alterarPerfilOrganizador(Long id, boolean conceder) {
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
-        Perfil perfilOrganizador = perfilRepository.findByNome(PERFIL_ORGANIZADOR)
-                .orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_ORGANIZADOR não encontrado"));
+        Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+        Perfil perfilOrganizador = perfilRepository.findByNome(PERFIL_ORGANIZADOR).orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_ORGANIZADOR não encontrado"));
+
         List<Perfil> perfis = new ArrayList<>(usuario.getPerfis());
         boolean possuiPerfil = perfis.stream().anyMatch(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
 
@@ -84,8 +80,7 @@ public class UsuarioService implements UserDetailsService {
             throw new RegraDeNegocioException("Usuário já existe");
         }
 
-        Perfil perfil = perfilRepository.findByNome("ROLE_PARTICIPANTE")
-                .orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_PARTICIPANTE não encontrado"));
+        Perfil perfil = perfilRepository.findByNome("ROLE_PARTICIPANTE").orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_PARTICIPANTE não encontrado"));
 
         Usuario usuario = new Usuario();
         usuario.setEmail(email);

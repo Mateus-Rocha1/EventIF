@@ -35,8 +35,7 @@ public class EventoService {
     private final UsuarioRepository usuarioRepository;
     private final InscricaoRepository inscricaoRepository;
 
-    public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository,
-                         UsuarioRepository usuarioRepository, InscricaoRepository inscricaoRepository) {
+    public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository, InscricaoRepository inscricaoRepository) {
         this.eventoRepository = eventoRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -46,28 +45,32 @@ public class EventoService {
     @Transactional(readOnly = true)
     public Page<EventoPublicoDto> listarPublicados(Long categoriaId, int pagina) {
         PageRequest paginacao = PageRequest.of(Math.max(pagina, 0), TAMANHO_PAGINA,
-                Sort.by(Sort.Order.asc("dataInicio"), Sort.Order.asc("titulo")));
+                                                Sort.by(Sort.Order.asc("dataInicio"), Sort.Order.asc("titulo")));
+
         Page<Evento> eventos = categoriaId == null
                 ? eventoRepository.findByStatus(StatusEvento.PUBLICADO, paginacao)
                 : eventoRepository.findByStatusAndCategoria_Id(StatusEvento.PUBLICADO, categoriaId, paginacao);
+
         return eventos.map(EventoPublicoDto::toDto);
     }
 
     @Transactional(readOnly = true)
     public EventoPublicoDto buscarPublicado(Long id) {
-        Evento evento = eventoRepository.findByIdAndStatus(id, StatusEvento.PUBLICADO)
-                .orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
+        Evento evento = eventoRepository.findByIdAndStatus(id, StatusEvento.PUBLICADO).orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
         List<Atividade> atividadesEvento = evento.getAtividades();
         Map<Long, Long> inscricoesPorAtividade = new HashMap<>();
+
         if (!atividadesEvento.isEmpty()) {
             List<Long> atividadeIds = atividadesEvento.stream().map(Atividade::getId).toList();
             inscricaoRepository.contarPorAtividadeIds(atividadeIds).forEach(contagem ->
                     inscricoesPorAtividade.put(contagem.getAtividadeId(), contagem.getQuantidade()));
         }
+
         List<EventoPublicoDto.AtividadePublicaDto> atividades = atividadesEvento.stream()
                 .map(atividade -> EventoPublicoDto.AtividadePublicaDto.toDto(
                         atividade, inscricoesPorAtividade.getOrDefault(atividade.getId(), 0L)))
                 .toList();
+
         return EventoPublicoDto.toDto(evento, atividades);
     }
 
@@ -94,6 +97,7 @@ public class EventoService {
     @Transactional
     public void salvarMeuEvento(EventoFormDto dto, Long organizadorId) {
         Evento evento;
+
         if (dto.id() == null) {
             Usuario organizador = usuarioRepository.findById(organizadorId)
                     .orElseThrow(() -> new EntityNotFoundException("Organizador não encontrado"));
@@ -103,11 +107,12 @@ public class EventoService {
         } else {
             evento = buscarEventoProprio(dto.id(), organizadorId);
         }
+
         if (dto.dataFim().isBefore(dto.dataInicio())) {
             throw new RegraDeNegocioException("Data de fim deve ser igual ou posterior à data de início.");
         }
-        Categoria categoria = categoriaRepository.findById(dto.categoriaId())
-                .orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
+
+        Categoria categoria = categoriaRepository.findById(dto.categoriaId()).orElseThrow(() -> new EntityNotFoundException("Categoria não encontrada"));
 
         evento.setTitulo(dto.titulo().trim());
         evento.setDescricao(dto.descricao());
@@ -115,6 +120,7 @@ public class EventoService {
         evento.setDataInicio(dto.dataInicio());
         evento.setDataFim(dto.dataFim());
         evento.setCategoria(categoria);
+
         eventoRepository.save(evento);
     }
 
@@ -143,8 +149,7 @@ public class EventoService {
 
     @Transactional(readOnly = true)
     public String buscarTituloEventoEncerrado(Long id) {
-        Evento evento = eventoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
+        Evento evento = eventoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Evento não encontrado"));
         if (evento.getStatus() != StatusEvento.ENCERRADO) {
             throw new RegraDeNegocioException("Certificado disponível somente para eventos encerrados.");
         }

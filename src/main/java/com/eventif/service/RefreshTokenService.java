@@ -23,9 +23,7 @@ public class RefreshTokenService {
     private final TokenCookieService tokenCookieService;
     private final TokenJWTService tokenJWTService;
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository,
-                               TokenCookieService tokenCookieService,
-                               TokenJWTService tokenJWTService) {
+    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository, TokenCookieService tokenCookieService, TokenJWTService tokenJWTService) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.tokenCookieService = tokenCookieService;
         this.tokenJWTService = tokenJWTService;
@@ -42,10 +40,8 @@ public class RefreshTokenService {
             Usuario usuario = novoRefreshToken.getUsuario();
             String novoAccessToken = tokenJWTService.gerarToken(usuario, Duration.ofMinutes(15));
 
-            response.addHeader(HttpHeaders.SET_COOKIE,
-                    tokenCookieService.gerarCookieComToken(novoAccessToken, Duration.ofMinutes(15)).toString());
-            response.addHeader(HttpHeaders.SET_COOKIE,
-                    tokenCookieService.gerarCookieComRefreshToken(novoRefreshToken.getRefreshToken().toString(), Duration.ofHours(1)).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, tokenCookieService.gerarCookieComToken(novoAccessToken, Duration.ofMinutes(15)).toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, tokenCookieService.gerarCookieComRefreshToken(novoRefreshToken.getRefreshToken().toString(), Duration.ofHours(1)).toString());
 
             if (usuario.isAtivo()) {
                 UsernamePasswordAuthenticationToken authentication =

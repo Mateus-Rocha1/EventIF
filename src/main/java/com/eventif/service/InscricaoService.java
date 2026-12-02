@@ -29,8 +29,7 @@ public class InscricaoService {
     private final EventoService eventoService;
     private final UsuarioRepository usuarioRepository;
 
-    public InscricaoService(InscricaoRepository inscricaoRepository, AtividadeRepository atividadeRepository,
-                            EventoService eventoService, UsuarioRepository usuarioRepository) {
+    public InscricaoService(InscricaoRepository inscricaoRepository, AtividadeRepository atividadeRepository, EventoService eventoService, UsuarioRepository usuarioRepository) {
         this.inscricaoRepository = inscricaoRepository;
         this.atividadeRepository = atividadeRepository;
         this.eventoService = eventoService;
@@ -40,24 +39,25 @@ public class InscricaoService {
     @Transactional(readOnly = true)
     public AtividadeInscritosDto listarInscritos(Long eventoId, Long atividadeId, Long organizadorId) {
         Evento evento = eventoService.buscarEventoProprio(eventoId, organizadorId);
-        Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
-                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+        Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId).orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+
         List<AtividadeInscritosDto.InscritoDto> inscritos = inscricaoRepository
                 .findByAtividade_IdOrderByUsuario_NomeAsc(atividadeId).stream()
                 .map(AtividadeInscritosDto.InscritoDto::toDto)
                 .toList();
+
         return new AtividadeInscritosDto(evento.getTitulo(), atividade.getTitulo(), inscritos);
     }
 
     @Transactional
-    public void atualizarPresencas(Long eventoId, Long atividadeId, Long organizadorId,
-                                   List<Long> inscricaoIdsPresentes) {
+    public void atualizarPresencas(Long eventoId, Long atividadeId, Long organizadorId, List<Long> inscricaoIdsPresentes) {
         eventoService.buscarEventoProprio(eventoId, organizadorId);
-        atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId)
-                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+        atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId).orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+
         Set<Long> presentes = inscricaoIdsPresentes == null
                 ? Set.of()
                 : new HashSet<>(inscricaoIdsPresentes);
+
         inscricaoRepository.findByAtividade_Id(atividadeId)
                 .forEach(inscricao -> inscricao.setPresente(presentes.contains(inscricao.getId())));
     }
@@ -73,26 +73,29 @@ public class InscricaoService {
     @Transactional(readOnly = true)
     public CertificadoDto buscarCertificado(Long eventoId, Long participanteId) {
         String tituloEvento = eventoService.buscarTituloEventoEncerrado(eventoId);
-        Usuario participante = usuarioRepository.findById(participanteId)
-                .orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+        Usuario participante = usuarioRepository.findById(participanteId).orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+
         List<Inscricao> inscricoesPresentes = inscricaoRepository
-                .findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
-                        participanteId, eventoId);
+                .findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(participanteId, eventoId);
+
         if (inscricoesPresentes.isEmpty()) {
             throw new RegraDeNegocioException("Certificado exige presença em pelo menos uma atividade.");
         }
+
         List<CertificadoDto.AtividadeCertificadaDto> atividades = inscricoesPresentes.stream()
                 .map(CertificadoDto.AtividadeCertificadaDto::toDto)
                 .toList();
+
         long cargaHorariaTotal = atividades.stream().mapToLong(CertificadoDto.AtividadeCertificadaDto::cargaHoraria)
                 .sum();
+
         return new CertificadoDto(participante.getNome(), tituloEvento, atividades, cargaHorariaTotal);
     }
 
     @Transactional
     public void cancelar(Long inscricaoId, Long participanteId) {
-        Inscricao inscricao = inscricaoRepository.findByIdAndUsuario_Id(inscricaoId, participanteId)
-                .orElseThrow(() -> new EntityNotFoundException("Inscrição não encontrada."));
+        Inscricao inscricao = inscricaoRepository.findByIdAndUsuario_Id(inscricaoId, participanteId).orElseThrow(() -> new EntityNotFoundException("Inscrição não encontrada."));
+
         if (!LocalDateTime.now().isBefore(inscricao.getAtividade().getInicio())) {
             throw new RegraDeNegocioException("A inscrição só pode ser cancelada antes do início da atividade.");
         }
@@ -101,28 +104,32 @@ public class InscricaoService {
 
     @Transactional
     public void inscrever(Long eventoId, Long atividadeId, Long participanteId) {
-        Atividade atividade = atividadeRepository.buscarParaInscricao(atividadeId)
-                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+        Atividade atividade = atividadeRepository.buscarParaInscricao(atividadeId).orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+
         if (!atividade.getEvento().getId().equals(eventoId)) {
             throw new EntityNotFoundException("Atividade não encontrada");
         }
+
         if (atividade.getEvento().getStatus() != StatusEvento.PUBLICADO) {
             throw new RegraDeNegocioException("Inscrições aceitas somente em atividades de eventos publicados.");
         }
+
         if (inscricaoRepository.existsByUsuario_IdAndAtividade_Id(participanteId, atividadeId)) {
             throw new RegraDeNegocioException("Você já está inscrito nesta atividade.");
         }
+
         if (inscricaoRepository.countByAtividade_Id(atividadeId) >= atividade.getVagas()) {
             throw new RegraDeNegocioException("Não há vagas disponíveis nesta atividade.");
         }
 
-        Usuario participante = usuarioRepository.findById(participanteId)
-                .orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+        Usuario participante = usuarioRepository.findById(participanteId).orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+
         Inscricao inscricao = new Inscricao();
         inscricao.setUsuario(participante);
         inscricao.setAtividade(atividade);
         inscricao.setDataHora(LocalDateTime.now());
         inscricao.setPresente(false);
+
         inscricaoRepository.save(inscricao);
     }
 }
