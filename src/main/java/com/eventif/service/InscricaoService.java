@@ -7,10 +7,12 @@ import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
 import com.eventif.model.Evento;
 import com.eventif.model.Inscricao;
+import com.eventif.model.ListaEspera;
 import com.eventif.model.StatusEvento;
 import com.eventif.model.Usuario;
 import com.eventif.repository.AtividadeRepository;
 import com.eventif.repository.InscricaoRepository;
+import com.eventif.repository.ListaEsperaRepository;
 import com.eventif.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -28,12 +30,14 @@ public class InscricaoService {
     private final AtividadeRepository atividadeRepository;
     private final EventoService eventoService;
     private final UsuarioRepository usuarioRepository;
+    private final ListaEsperaRepository listaEsperaRepository;
 
-    public InscricaoService(InscricaoRepository inscricaoRepository, AtividadeRepository atividadeRepository, EventoService eventoService, UsuarioRepository usuarioRepository) {
+    public InscricaoService(InscricaoRepository inscricaoRepository, AtividadeRepository atividadeRepository, EventoService eventoService, UsuarioRepository usuarioRepository, ListaEsperaRepository listaEsperaRepository) {
         this.inscricaoRepository = inscricaoRepository;
         this.atividadeRepository = atividadeRepository;
         this.eventoService = eventoService;
         this.usuarioRepository = usuarioRepository;
+        this.listaEsperaRepository = listaEsperaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -99,7 +103,68 @@ public class InscricaoService {
         if (!LocalDateTime.now().isBefore(inscricao.getAtividade().getInicio())) {
             throw new RegraDeNegocioException("A inscrição só pode ser cancelada antes do início da atividade.");
         }
+        // trava a atividade para que cancelamentos simultâneos não promovam mais gente do que as vagas liberadas
+        Atividade atividade = atividadeRepository.buscarParaInscricao(inscricao.getAtividade().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
         inscricaoRepository.delete(inscricao);
+        inscricaoRepository.flush();
+
+        // EX01: ao liberar vaga, inscreve automaticamente o primeiro da fila que não tenha conflito de horário
+        long vagasLivres = atividade.getVagas() - inscricaoRepository.countByAtividade_Id(atividade.getId());
+        for (ListaEspera entrada : listaEsperaRepository.findByAtividade_IdOrderByDataHoraAscIdAsc(atividade.getId())) {
+            if (vagasLivres <= 0) {
+                break;
+            }
+            if (inscricaoRepository.existsByUsuario_IdAndAtividade_InicioLessThanAndAtividade_FimGreaterThan(
+                    entrada.getUsuario().getId(), atividade.getFim(), atividade.getInicio())) {
+                continue;
+            }
+
+            Inscricao promovida = new Inscricao();
+            promovida.setUsuario(entrada.getUsuario());
+            promovida.setAtividade(atividade);
+            promovida.setDataHora(LocalDateTime.now());
+            promovida.setPresente(false);
+            inscricaoRepository.save(promovida);
+            listaEsperaRepository.delete(entrada);
+            vagasLivres--;
+        }
+    }
+
+    @Transactional
+    public void entrarNaListaEspera(Long eventoId, Long atividadeId, Long participanteId) {
+        Atividade atividade = atividadeRepository.buscarParaInscricao(atividadeId).orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));
+
+        if (!atividade.getEvento().getId().equals(eventoId)) {
+            throw new EntityNotFoundException("Atividade não encontrada");
+        }
+        if (atividade.getEvento().getStatus() != StatusEvento.PUBLICADO) {
+            throw new RegraDeNegocioException("Lista de espera disponível somente para eventos publicados.");
+        }
+        if (inscricaoRepository.existsByUsuario_IdAndAtividade_Id(participanteId, atividadeId)) {
+            throw new RegraDeNegocioException("Você já está inscrito nesta atividade.");
+        }
+        if (listaEsperaRepository.existsByUsuario_IdAndAtividade_Id(participanteId, atividadeId)) {
+            throw new RegraDeNegocioException("Você já está na lista de espera desta atividade.");
+        }
+        if (inscricaoRepository.countByAtividade_Id(atividadeId) < atividade.getVagas()) {
+            throw new RegraDeNegocioException("Ainda há vagas disponíveis, faça a inscrição diretamente.");
+        }
+
+        Usuario participante = usuarioRepository.findById(participanteId).orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
+
+        ListaEspera entrada = new ListaEspera();
+        entrada.setUsuario(participante);
+        entrada.setAtividade(atividade);
+        entrada.setDataHora(LocalDateTime.now());
+        listaEsperaRepository.save(entrada);
+    }
+
+    @Transactional
+    public void sairDaListaEspera(Long atividadeId, Long participanteId) {
+        ListaEspera entrada = listaEsperaRepository.findByUsuario_IdAndAtividade_Id(participanteId, atividadeId)
+                .orElseThrow(() -> new RegraDeNegocioException("Você não está na lista de espera desta atividade."));
+        listaEsperaRepository.delete(entrada);
     }
 
     @Transactional

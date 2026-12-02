@@ -37,6 +37,34 @@ public class ParticipanteInscricaoController {
         return "redirect:/eventos/" + eventoId;
     }
 
+    @PostMapping("/eventos/{eventoId}/atividades/{atividadeId}/lista-espera")
+    public String entrarNaListaEspera(@PathVariable("eventoId") Long eventoId,
+                                      @PathVariable("atividadeId") Long atividadeId,
+                                      @AuthenticationPrincipal Usuario participante,
+                                      RedirectAttributes mensagens) {
+        try {
+            inscricaoService.entrarNaListaEspera(eventoId, atividadeId, participante.getId());
+            mensagens.addFlashAttribute("mensagemSucesso", "Você entrou na lista de espera. Se uma vaga abrir, a inscrição será feita automaticamente.");
+        } catch (RegraDeNegocioException | EntityNotFoundException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+        }
+        return "redirect:/eventos/" + eventoId;
+    }
+
+    @PostMapping("/eventos/{eventoId}/atividades/{atividadeId}/lista-espera/sair")
+    public String sairDaListaEspera(@PathVariable("eventoId") Long eventoId,
+                                    @PathVariable("atividadeId") Long atividadeId,
+                                    @AuthenticationPrincipal Usuario participante,
+                                    RedirectAttributes mensagens) {
+        try {
+            inscricaoService.sairDaListaEspera(atividadeId, participante.getId());
+            mensagens.addFlashAttribute("mensagemSucesso", "Você saiu da lista de espera.");
+        } catch (RegraDeNegocioException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+        }
+        return "redirect:/eventos/" + eventoId;
+    }
+
     @GetMapping("/inscricoes")
     public String listarMinhasInscricoes(@AuthenticationPrincipal Usuario participante, Model model) {
         model.addAttribute("inscricoes", inscricaoService.listarMinhasInscricoes(participante.getId()));

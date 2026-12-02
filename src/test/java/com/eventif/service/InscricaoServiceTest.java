@@ -4,9 +4,12 @@ import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Atividade;
 import com.eventif.model.Evento;
 import com.eventif.model.Inscricao;
+import com.eventif.model.ListaEspera;
+import com.eventif.model.Usuario;
 import com.eventif.model.StatusEvento;
 import com.eventif.repository.AtividadeRepository;
 import com.eventif.repository.InscricaoRepository;
+import com.eventif.repository.ListaEsperaRepository;
 import com.eventif.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +35,7 @@ class InscricaoServiceTest {
 
     private InscricaoRepository inscricaoRepository;
     private AtividadeRepository atividadeRepository;
+    private ListaEsperaRepository listaEsperaRepository;
     private InscricaoService service;
     private Evento evento;
     private Atividade atividade;
@@ -40,8 +44,9 @@ class InscricaoServiceTest {
     void preparar() {
         inscricaoRepository = mock(InscricaoRepository.class);
         atividadeRepository = mock(AtividadeRepository.class);
+        listaEsperaRepository = mock(ListaEsperaRepository.class);
         service = new InscricaoService(inscricaoRepository, atividadeRepository,
-                mock(EventoService.class), mock(UsuarioRepository.class));
+                mock(EventoService.class), mock(UsuarioRepository.class), listaEsperaRepository);
 
         evento = new Evento();
         evento.setId(EVENTO_ID);
@@ -106,6 +111,27 @@ class InscricaoServiceTest {
     }
 
     @Test
+    void ex01CancelamentoPromoveOPrimeiroDaListaDeEspera() {
+        Inscricao inscricao = new Inscricao();
+        inscricao.setAtividade(atividade);
+        when(inscricaoRepository.findByIdAndUsuario_Id(10L, PARTICIPANTE_ID)).thenReturn(Optional.of(inscricao));
+        when(inscricaoRepository.countByAtividade_Id(ATIVIDADE_ID)).thenReturn(0L);
+
+        Usuario esperando = new Usuario();
+        esperando.setId(99L);
+        ListaEspera entrada = new ListaEspera();
+        entrada.setUsuario(esperando);
+        entrada.setAtividade(atividade);
+        when(listaEsperaRepository.findByAtividade_IdOrderByDataHoraAscIdAsc(ATIVIDADE_ID)).thenReturn(List.of(entrada));
+
+        service.cancelar(10L, PARTICIPANTE_ID);
+
+        verify(inscricaoRepository).delete(inscricao);
+        verify(inscricaoRepository).save(Mockito.argThat(nova -> nova.getUsuario() == esperando));
+        verify(listaEsperaRepository).delete(entrada);
+    }
+
+    @Test
     void rn07CertificadoExigePresencaEmPeloMenosUmaAtividade() {
         when(inscricaoRepository.findByUsuario_IdAndPresenteTrueAndAtividade_Evento_IdOrderByAtividade_InicioAsc(
                 PARTICIPANTE_ID, EVENTO_ID)).thenReturn(List.of());
@@ -113,7 +139,7 @@ class InscricaoServiceTest {
         when(usuarios.findById(PARTICIPANTE_ID)).thenReturn(Optional.of(new com.eventif.model.Usuario()));
         EventoService eventos = mock(EventoService.class);
         when(eventos.buscarTituloEventoEncerrado(EVENTO_ID)).thenReturn("Evento");
-        InscricaoService servico = new InscricaoService(inscricaoRepository, atividadeRepository, eventos, usuarios);
+        InscricaoService servico = new InscricaoService(inscricaoRepository, atividadeRepository, eventos, usuarios, listaEsperaRepository);
 
         RegraDeNegocioException erro = assertThrows(RegraDeNegocioException.class,
                 () -> servico.buscarCertificado(EVENTO_ID, PARTICIPANTE_ID));
