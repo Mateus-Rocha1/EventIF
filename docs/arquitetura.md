@@ -137,7 +137,7 @@ erDiagram
 
 As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
 O painel `/admin/categorias` permite criar, editar e remover categorias; categorias ligadas a eventos não podem ser removidas.
-O painel `/admin/usuarios` lista contas e permite conceder ou retirar `ROLE_ORGANIZADOR`, sem remover outros perfis.
+O painel `/admin/usuarios` lista contas e permite conceder ou retirar `ROLE_ORGANIZADOR`, alternando entre `ROLE_PARTICIPANTE` e `ROLE_ORGANIZADOR`.
 Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, seguem para `PUBLICADO` e podem ser encerrados como `ENCERRADO`. Em cada evento, gerenciam atividades em `/organizador/eventos/{id}/atividades` e inscrições em `/organizador/eventos/{id}/atividades/{atividadeId}/inscritos`, onde registram presença. Participantes podem ver vagas restantes, inscrever-se em eventos publicados, consultar `/participante/inscricoes`, cancelar antes do início da atividade e imprimir certificados de eventos encerrados quando houver presença. Duplicidade, lotação e horários sobrepostos são bloqueados no serviço. Com a atividade lotada, o participante pode entrar na lista de espera; ao cancelar uma inscrição, o primeiro da fila sem conflito de horário é inscrito automaticamente. O período de cada atividade deve caber no período do evento. IDs de outros organizadores retornam 403.
 
 1. **Login web (`POST /login`):**

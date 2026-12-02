@@ -26,6 +26,7 @@ import java.util.UUID;
 public class UsuarioService implements UserDetailsService {
 
     private static final String PERFIL_ORGANIZADOR = "ROLE_ORGANIZADOR";
+    private static final String PERFIL_PARTICIPANTE = "ROLE_PARTICIPANTE";
 
     private final UsuarioRepository usuarioRepository;
     private final PerfilRepository perfilRepository;
@@ -56,17 +57,16 @@ public class UsuarioService implements UserDetailsService {
     @Transactional
     public void alterarPerfilOrganizador(Long id, boolean conceder) {
         Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
-        Perfil perfilOrganizador = perfilRepository.findByNome(PERFIL_ORGANIZADOR).orElseThrow(() -> new EntityNotFoundException("Perfil ROLE_ORGANIZADOR não encontrado"));
+        String nomePerfilDestino = conceder ? PERFIL_ORGANIZADOR : PERFIL_PARTICIPANTE;
+        String nomePerfilRemovido = conceder ? PERFIL_PARTICIPANTE : PERFIL_ORGANIZADOR;
+
+        Perfil perfilDestino = perfilRepository.findByNome(nomePerfilDestino)
+                .orElseThrow(() -> new EntityNotFoundException("Perfil " + nomePerfilDestino + " não encontrado"));
 
         List<Perfil> perfis = new ArrayList<>(usuario.getPerfis());
-        boolean possuiPerfil = perfis.stream().anyMatch(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
-
-        if (conceder && !possuiPerfil) {
-            perfis.add(perfilOrganizador);
-        } else if (!conceder && possuiPerfil) {
-            perfis.removeIf(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
-        } else {
-            return;
+        perfis.removeIf(perfil -> nomePerfilRemovido.equals(perfil.getNome()));
+        if (perfis.stream().noneMatch(perfil -> nomePerfilDestino.equals(perfil.getNome()))) {
+            perfis.add(perfilDestino);
         }
 
         usuario.setPerfis(perfis);
