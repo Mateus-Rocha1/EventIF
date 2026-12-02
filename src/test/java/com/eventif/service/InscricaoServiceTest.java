@@ -84,6 +84,17 @@ class InscricaoServiceTest {
     }
 
     @Test
+    void ex02NaoInscreveEmAtividadeComHorarioSobreposto() {
+        atividade.setFim(atividade.getInicio().plusHours(2));
+        when(inscricaoRepository.existsByUsuario_IdAndAtividade_InicioLessThanAndAtividade_FimGreaterThan(
+                PARTICIPANTE_ID, atividade.getFim(), atividade.getInicio())).thenReturn(true);
+
+        assertThrows(RegraDeNegocioException.class,
+                () -> service.inscrever(EVENTO_ID, ATIVIDADE_ID, PARTICIPANTE_ID));
+        verify(inscricaoRepository, never()).save(any());
+    }
+
+    @Test
     void rn06NaoCancelaDepoisDoInicioDaAtividade() {
         atividade.setInicio(LocalDateTime.now().minusHours(1));
         Inscricao inscricao = new Inscricao();
