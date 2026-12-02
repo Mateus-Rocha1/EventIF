@@ -129,7 +129,7 @@ eventif/
 - **EX03 (certificado em PDF):** botão "Baixar PDF" na página do certificado (biblioteca OpenPDF).
 - **EX04 (testes automatizados):** testes JUnit/Mockito de 7 regras de negócio em `InscricaoServiceTest` (RN03 a RN07, EX01 e EX02).
 - **Containerização completa:** `Dockerfile` e `docker-compose.yml` com *healthcheck* no PostgreSQL e volume persistente.
-- **Versionamento de banco com Flyway:** migrations separadas por entidade (`V1` a `V8`) com validação estrita do schema (`ddl-auto=validate`).
+- **Versionamento de banco com Flyway:** migrations separadas por entidade (`V1` a `V9`) com validação estrita do schema (`ddl-auto=validate`).
 - **Autenticação Stateless com JWT + Cookies `HttpOnly` + Rotação de Refresh Token + CSRF em Cookie:** proteção contra leitura de token via JavaScript (XSS), proteção contra CSRF sem `HttpSession` e renovação transparente de sessão no filtro de segurança.
 - **Auditoria JPA (`@EnableJpaAuditing`):** rastreamento automático de `criadoEm` e `atualizadoEm`.
 
