@@ -41,6 +41,14 @@ public class InscricaoService {
     }
 
     @Transactional(readOnly = true)
+    public Set<Long> listarAtividadesNaListaEspera(Long eventoId, Long participanteId) {
+        if (participanteId == null) {
+            return Set.of();
+        }
+        return Set.copyOf(listaEsperaRepository.findAtividadeIdsNaListaEspera(participanteId, eventoId));
+    }
+
+    @Transactional(readOnly = true)
     public AtividadeInscritosDto listarInscritos(Long eventoId, Long atividadeId, Long organizadorId) {
         Evento evento = eventoService.buscarEventoProprio(eventoId, organizadorId);
         Atividade atividade = atividadeRepository.findByIdAndEvento_Id(atividadeId, eventoId).orElseThrow(() -> new EntityNotFoundException("Atividade não encontrada"));

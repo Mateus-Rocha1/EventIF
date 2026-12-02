@@ -60,12 +60,14 @@
                     <a sec:authorize="isAnonymous()" th:if="${atividade.vagasRestantes > 0}"
                        th:href="@{/login}">Entre para se inscrever</a>
                     <span th:if="${atividade.vagasRestantes == 0}">Vagas esgotadas</span>
-                    <form sec:authorize="hasRole('PARTICIPANTE')" th:if="${atividade.vagasRestantes == 0}"
+                    <form sec:authorize="hasRole('PARTICIPANTE')"
+                          th:if="${atividade.vagasRestantes == 0 and !atividadesNaListaEspera.contains(atividade.id)}"
                           th:action="@{/participante/eventos/{eventoId}/atividades/{atividadeId}/lista-espera(eventoId=${evento.id},atividadeId=${atividade.id})}"
                           method="post">
                         <button class="button button-dark button-small" type="submit">Entrar na lista de espera</button>
                     </form>
-                    <form sec:authorize="hasRole('PARTICIPANTE')" th:if="${atividade.vagasRestantes == 0}"
+                    <form sec:authorize="hasRole('PARTICIPANTE')"
+                          th:if="${atividade.vagasRestantes == 0 and atividadesNaListaEspera.contains(atividade.id)}"
                           th:action="@{/participante/eventos/{eventoId}/atividades/{atividadeId}/lista-espera/sair(eventoId=${evento.id},atividadeId=${atividade.id})}"
                           method="post">
                         <button class="button-link-danger" type="submit">Sair da lista de espera</button>
