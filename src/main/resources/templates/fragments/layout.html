@@ -23,7 +23,7 @@
         <a sec:authorize="isAnonymous()" class="nav-signup" th:href="@{/cadastro}">Criar conta</a>
         <span sec:authorize="isAuthenticated()" class="nav-user" sec:authentication="name">usuario@ifce.edu.br</span>
         <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post"
-              onsubmit="event.preventDefault(); document.body.classList.add('is-logging-out'); const b = this.querySelector('.nav-logout'); b.classList.add('is-loading'); b.textContent = 'Saindo...'; setTimeout(() => this.submit(), 1000);">
+              onsubmit="event.preventDefault(); document.body.classList.add('is-logging-out'); const b = this.querySelector('.nav-logout'); b.classList.add('is-loading'); b.textContent = 'Saindo...'; setTimeout(() => this.submit(), 400);">
             <button class="nav-logout" type="submit">Sair</button>
         </form>
     </nav>
