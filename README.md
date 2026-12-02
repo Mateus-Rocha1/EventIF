@@ -124,13 +124,14 @@ eventif/
 ## ✨ Extras Implementados e Status
 
 ### Extras Implementados
-- **EX04 (testes automatizados):** testes JUnit/Mockito de 5 regras de negócio em `InscricaoServiceTest` (RN03 a RN07).
+- **EX01 (lista de espera):** quando as vagas acabam, o participante entra na fila; ao cancelar uma inscrição, o primeiro da fila sem conflito de horário é inscrito automaticamente.
+- **EX02 (horários sobrepostos):** a inscrição é recusada se o participante já tem outra atividade no mesmo horário.
+- **EX03 (certificado em PDF):** botão "Baixar PDF" na página do certificado (biblioteca OpenPDF).
+- **EX04 (testes automatizados):** testes JUnit/Mockito de 7 regras de negócio em `InscricaoServiceTest` (RN03 a RN07, EX01 e EX02).
 - **Containerização completa:** `Dockerfile` e `docker-compose.yml` com *healthcheck* no PostgreSQL e volume persistente.
 - **Versionamento de banco com Flyway:** migrations separadas por entidade (`V1` a `V8`) com validação estrita do schema (`ddl-auto=validate`).
 - **Autenticação Stateless com JWT + Cookies `HttpOnly` + Rotação de Refresh Token + CSRF em Cookie:** proteção contra leitura de token via JavaScript (XSS), proteção contra CSRF sem `HttpSession` e renovação transparente de sessão no filtro de segurança.
 - **Auditoria JPA (`@EnableJpaAuditing`):** rastreamento automático de `criadoEm` e `atualizadoEm`.
 
 ### O que ficou faltando / Próximas Etapas
-- **EX01 (lista de espera):** não implementado.
-- **EX02 (bloqueio de horários sobrepostos):** não implementado.
-- **EX03 (certificado em PDF):** não implementado; o certificado é uma página HTML imprimível (RF14).
+- Nenhuma pendência obrigatória. Todos os extras (EX01 a EX04) foram implementados.

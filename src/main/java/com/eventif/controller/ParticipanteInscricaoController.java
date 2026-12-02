@@ -2,8 +2,13 @@ package com.eventif.controller;
 
 import com.eventif.exception.RegraDeNegocioException;
 import com.eventif.model.Usuario;
+import com.eventif.service.CertificadoPdfService;
 import com.eventif.service.InscricaoService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,9 +23,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ParticipanteInscricaoController {
 
     private final InscricaoService inscricaoService;
+    private final CertificadoPdfService certificadoPdfService;
 
-    public ParticipanteInscricaoController(InscricaoService inscricaoService) {
+    public ParticipanteInscricaoController(InscricaoService inscricaoService, CertificadoPdfService certificadoPdfService) {
         this.inscricaoService = inscricaoService;
+        this.certificadoPdfService = certificadoPdfService;
     }
 
     @PostMapping("/eventos/{eventoId}/atividades/{atividadeId}/inscricao")
@@ -89,7 +96,25 @@ public class ParticipanteInscricaoController {
                               Model model, RedirectAttributes mensagens) {
         try {
             model.addAttribute("certificado", inscricaoService.buscarCertificado(eventoId, participante.getId()));
+            model.addAttribute("eventoId", eventoId);
             return "participante/certificado";
+        } catch (RegraDeNegocioException | EntityNotFoundException ex) {
+            mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
+            return "redirect:/participante/inscricoes";
+        }
+    }
+
+    @GetMapping("/certificados/{eventoId}/pdf")
+    public Object certificadoPdf(@PathVariable("eventoId") Long eventoId,
+                                 @AuthenticationPrincipal Usuario participante,
+                                 RedirectAttributes mensagens) {
+        try {
+            byte[] pdf = certificadoPdfService.gerar(inscricaoService.buscarCertificado(eventoId, participante.getId()));
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment().filename("certificado-eventif.pdf").build().toString())
+                    .body(pdf);
         } catch (RegraDeNegocioException | EntityNotFoundException ex) {
             mensagens.addFlashAttribute("mensagemErro", ex.getMessage());
             return "redirect:/participante/inscricoes";

@@ -23,6 +23,7 @@
     </p>
     <div class="certificate-actions">
         <button class="button button-dark" type="button" onclick="window.print()">Imprimir certificado</button>
+        <a class="button button-dark" th:href="@{/participante/certificados/{eventoId}/pdf(eventoId=${eventoId})}">Baixar PDF</a>
         <a class="text-link" th:href="@{/participante/inscricoes}">Voltar às minhas inscrições</a>
     </div>
 </main>
