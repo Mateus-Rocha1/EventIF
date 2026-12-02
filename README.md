@@ -21,7 +21,7 @@ O **EventIF** é um sistema web desenvolvido para divulgar eventos acadêmicos (
 
 ## ⚙️ Pré-requisitos
 
-- **Docker** (24.0+) e **Docker Compose** (v2+)
+- **Docker** com **Docker Compose v2** (comando `docker compose`, sem hífen), além de internet no primeiro build
 - *(Tecnologias contidas nos containers: Java 21, Maven 3.9 e PostgreSQL 16 — não é necessário instalá-los na máquina local).*
 
 ---
