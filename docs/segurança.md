@@ -165,7 +165,7 @@ Definida em `SecurityConfiguration`:
   - `GET /`, `GET /eventos/**`, `GET /login`, `GET /cadastro` e arquivos estáticos (`/css/**`, `/js/**`, `/images/**`, `/favicon.ico`)
   - `POST /login`, `POST /cadastro`
 - **Participante (`hasRole("PARTICIPANTE")`):**
-  - `/participante/**` (inscrição em atividades, listagem de *"Minhas inscrições"*, cancelamento e emissão de certificado)
+  - `/participante/**` (inscrição em atividades, listagem de *"Minhas inscrições"*, cancelamento, lista de espera e emissão de certificado em HTML ou PDF)
 - **Organizador (`hasRole("ORGANIZADOR")`):**
   - `/organizador/**` (gestão dos próprios eventos, atividades e registro de presença)
 - **Administrador (`hasRole("ADMIN")`):**
@@ -185,6 +185,6 @@ Esconder botões na interface não substitui validação no servidor:
 No fragmento de navegação (`templates/fragments/layout.html`) e na página de detalhes do evento (`templates/eventos/detalhes.html`), a diretiva `sec:authorize` adapta os menus conforme o perfil autenticado (RS07):
 - `sec:authorize="isAnonymous()"` $\rightarrow$ exibe links *"Entrar"*, *"Criar conta"* e *"Entre para se inscrever"*.
 - `sec:authorize="isAuthenticated()"` $\rightarrow$ exibe o e-mail do usuário (`sec:authentication="name"`) e o botão *"Sair"*.
-- `sec:authorize="hasRole('PARTICIPANTE')"` $\rightarrow$ exibe *"Minhas inscrições"* e o botão *"Inscrever-se"*.
+- `sec:authorize="hasRole('PARTICIPANTE')"` $\rightarrow$ exibe *"Minhas inscrições"* e os botões *"Inscrever-se"* e *"Entrar na lista de espera"*.
 - `sec:authorize="hasRole('ORGANIZADOR')"` $\rightarrow$ exibe *"Meus eventos"*.
 - `sec:authorize="hasRole('ADMIN')"` $\rightarrow$ exibe *"Categorias"* e *"Usuários"*.

@@ -21,7 +21,7 @@ O **EventIF** é um sistema web desenvolvido para divulgar eventos acadêmicos (
 
 ## ⚙️ Pré-requisitos
 
-- **Docker** com **Docker Compose v2** (comando `docker compose`, sem hífen), além de internet no primeiro build
+- **Docker** com **Docker Compose v2** (comando `docker compose`, sem hífen)
 - *(Tecnologias contidas nos containers: Java 21, Maven 3.9 e PostgreSQL 16 — não é necessário instalá-los na máquina local).*
 
 ---
@@ -93,12 +93,12 @@ eventif/
 │   │   │   ├── controller/            # Controllers web Spring MVC (Thymeleaf)
 │   │   │   ├── dto/                   # Records de requisição e resposta com Bean Validation
 │   │   │   ├── exception/             # Exceções de regra de negócio
-│   │   │   ├── model/                 # 6 Entidades JPA obrigatórias + RefreshToken + Enums
+│   │   │   ├── model/                 # 6 Entidades JPA obrigatórias + RefreshToken + ListaEspera + Enums
 │   │   │   ├── repository/            # Interfaces Spring Data JPA
 │   │   │   └── service/               # Regras de negócio, JWT, Cookies e Refresh Token
 │   │   └── resources/
 │   │       ├── db/
-│   │       │   ├── migration/             # Scripts SQL de schema e perfis (V1 a V8 — dev e prod)
+│   │       │   ├── migration/             # Scripts SQL de schema e perfis (V1 a V9 — dev e prod)
 │   │       │   └── dev/                   # Seeds repetíveis de usuários, categorias, eventos e atividades (R__ — apenas dev)
 │   │       ├── static/                    # Arquivos estáticos (CSS, JS, imagens)
 │   │       ├── templates/                 # Templates HTML renderizados no servidor (Thymeleaf)

@@ -46,7 +46,7 @@ com.eventif
 
 ## 4. Modelo de Dados (Entidades JPA e Relacionamentos)
 
-O modelo de domínio contempla as **6 entidades obrigatórias** especificadas (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`) mais a entidade de suporte à sessão segura (`RefreshToken`):
+O modelo de domínio contempla as **6 entidades obrigatórias** especificadas (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`) mais a entidade de suporte à sessão segura (`RefreshToken`) e a `ListaEspera` (extra EX01):
 
 ```mermaid
 erDiagram
@@ -58,6 +58,8 @@ erDiagram
     EVENTO ||--o{ ATIVIDADE : contem
     USUARIO ||--o{ INSCRICAO : realiza
     ATIVIDADE ||--o{ INSCRICAO : recebe
+    USUARIO ||--o{ LISTA_ESPERA : aguarda
+    ATIVIDADE ||--o{ LISTA_ESPERA : enfileira
 
     USUARIO {
         Long id PK
@@ -111,6 +113,13 @@ erDiagram
         Long atividade_id FK "UK(usuario_id, atividade_id)"
     }
 
+    LISTA_ESPERA {
+        Long id PK
+        LocalDateTime dataHora
+        Long usuario_id FK "UK(usuario_id, atividade_id)"
+        Long atividade_id FK "UK(usuario_id, atividade_id)"
+    }
+
     REFRESH_TOKEN {
         Long id PK
         UUID refreshToken UK
@@ -120,7 +129,7 @@ erDiagram
     }
 ```
 
-> **Nota sobre Certificados:** O certificado não é uma entidade persistida; ele é gerado dinamicamente a partir dos registros de `Inscricao` com `presente = true`.
+> **Nota sobre Certificados:** O certificado não é uma entidade persistida; ele é gerado dinamicamente a partir dos registros de `Inscricao` com `presente = true`, em página HTML imprimível ou em PDF (`CertificadoPdfService`, OpenPDF).
 
 ---
 
@@ -129,7 +138,7 @@ erDiagram
 As páginas públicas usam Thymeleaf: `/` lista eventos `PUBLICADO` com paginação e filtro por categoria; `/eventos/{id}` mostra detalhes e atividades publicadas.
 O painel `/admin/categorias` permite criar, editar e remover categorias; categorias ligadas a eventos não podem ser removidas.
 O painel `/admin/usuarios` lista contas e permite conceder ou retirar `ROLE_ORGANIZADOR`, sem remover outros perfis.
-Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, seguem para `PUBLICADO` e podem ser encerrados como `ENCERRADO`. Em cada evento, gerenciam atividades em `/organizador/eventos/{id}/atividades` e inscrições em `/organizador/eventos/{id}/atividades/{atividadeId}/inscritos`, onde registram presença. Participantes podem ver vagas restantes, inscrever-se em eventos publicados, consultar `/participante/inscricoes`, cancelar antes do início da atividade e imprimir certificados de eventos encerrados quando houver presença. Duplicidade e lotação são bloqueadas no serviço. O período de cada atividade deve caber no período do evento. IDs de outros organizadores retornam 403.
+Organizadores gerenciam apenas os próprios eventos em `/organizador/eventos`; novos eventos começam como `RASCUNHO`, seguem para `PUBLICADO` e podem ser encerrados como `ENCERRADO`. Em cada evento, gerenciam atividades em `/organizador/eventos/{id}/atividades` e inscrições em `/organizador/eventos/{id}/atividades/{atividadeId}/inscritos`, onde registram presença. Participantes podem ver vagas restantes, inscrever-se em eventos publicados, consultar `/participante/inscricoes`, cancelar antes do início da atividade e imprimir certificados de eventos encerrados quando houver presença. Duplicidade, lotação e horários sobrepostos são bloqueados no serviço. Com a atividade lotada, o participante pode entrar na lista de espera; ao cancelar uma inscrição, o primeiro da fila sem conflito de horário é inscrito automaticamente. O período de cada atividade deve caber no período do evento. IDs de outros organizadores retornam 403.
 
 1. **Login web (`POST /login`):**
    - Valida credenciais pelo `AuthenticationManager`, `UserDetailsService` e `BCryptPasswordEncoder`.
@@ -163,6 +172,7 @@ O schema é validado pelo Hibernate (`spring.jpa.hibernate.ddl-auto=validate`) e
 - `V6__CREATE_TABLE_ATIVIDADES.sql` — Tabela `atividades`
 - `V7__CREATE_TABLE_INSCRICOES.sql` — Tabela `inscricoes` com constraint única `(usuario_id, atividade_id)`
 - `V8__INSERT_PERFIS.sql` — Carga inicial dos perfis `ROLE_PARTICIPANTE`, `ROLE_ORGANIZADOR` e `ROLE_ADMIN`
+- `V9__CREATE_TABLE_LISTA_ESPERA.sql` — Tabela `lista_espera` com constraint única `(usuario_id, atividade_id)`
 
 ### Migrations de Desenvolvimento (`src/main/resources/db/dev/` — apenas `dev` via `application-dev.properties`)
 - `R__INSERT_USUARIOS_TESTE.sql` — Migration repetível que cria os 3 usuários de teste (`admin@eventif.com`, `organizador@eventif.com`, `participante@eventif.com`) com senhas criptografadas via `pgcrypto` (BCrypt).
