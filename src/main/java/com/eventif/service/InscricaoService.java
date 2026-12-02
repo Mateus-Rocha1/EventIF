@@ -122,6 +122,11 @@ public class InscricaoService {
             throw new RegraDeNegocioException("Não há vagas disponíveis nesta atividade.");
         }
 
+        if (inscricaoRepository.existsByUsuario_IdAndAtividade_InicioLessThanAndAtividade_FimGreaterThan(
+                participanteId, atividade.getFim(), atividade.getInicio())) {
+            throw new RegraDeNegocioException("Você já está inscrito em outra atividade neste mesmo horário.");
+        }
+
         Usuario participante = usuarioRepository.findById(participanteId).orElseThrow(() -> new EntityNotFoundException("Participante não encontrado"));
 
         Inscricao inscricao = new Inscricao();
