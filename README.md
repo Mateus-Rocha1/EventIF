@@ -15,7 +15,7 @@ O **EventIF** é um sistema web desenvolvido para divulgar eventos acadêmicos (
 
 ## 🎥 Vídeo de Apresentação
 
-- **Link do vídeo:** `[INSERIR LINK DO VÍDEO AQUI]`
+- **Link do vídeo:** [Assistir no Google Drive](https://drive.google.com/file/d/1P-UI0kC4RR4tNu6J_R2I4fLvUF_Ewjrx/view)
 
 ---
 
